@@ -22,6 +22,7 @@ export function loadGame() {
     const data = JSON.parse(raw);
     if (typeof data.seed !== 'number' || data.ended) return null;
     const state = createState(data.seed);
+    state.fx = [];
     for (const k of KEEP) if (k in data) state[k] = data[k];
     // put opened things back where they were
     state.anim.drawer = state.animTargets.drawer = state.flags.drawerOpen ? 1 : 0;

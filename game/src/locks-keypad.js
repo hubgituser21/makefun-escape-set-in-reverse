@@ -8,6 +8,7 @@ import { remember } from './foreman.js';
 import { hasItem } from './inventory.js';
 import { stickLine, codeString } from './clues.js';
 import { sfx } from './audio.js';
+import { thump } from './feedback-fx.js';
 
 const PAD = { x: CARD.x + 470, y: CARD.y + 90, key: 78, gap: 12 };
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', 'OK'];
@@ -45,6 +46,7 @@ function tryCode(state) {
     solve(state, 'safe');
     remember(state, 'open:safe');
     sfx('safe');
+    thump(state, 0.6);
     o.result = 'open';
     say(state, 'The lamp goes green and the bolts draw back with a heavy clunk. The safe door swings open.');
     setTimeout(() => {

@@ -10,6 +10,7 @@ import { drawBanner, drawPanel, drawInventory, drawNextMoves, drawContentBar, dr
 import { drawOverlay } from './overlays.js';
 import { HOTSPOTS } from './hotspots.js';
 import { timeLeft, DEADLINE_SECONDS } from './state.js';
+import { drawFx, shakeOffset } from './feedback-fx.js';
 
 function drawHoverGlow(ctx, state) {
   if (!state.hover || state.overlay) return;
@@ -27,8 +28,9 @@ function drawHoverGlow(ctx, state) {
 }
 
 export function drawRoom(ctx, state) {
+  const shake = shakeOffset(state);
   ctx.save();
-  ctx.translate(ROOM.x, ROOM.y);
+  ctx.translate(ROOM.x + shake.x, ROOM.y + shake.y);
   ctx.beginPath();
   ctx.rect(0, 0, ROOM.w, ROOM.h);
   ctx.clip();
@@ -65,4 +67,5 @@ export function drawFrame(ctx, state) {
   drawInventory(ctx, state);
   drawNextMoves(ctx, state);
   drawContentBar(ctx);
+  drawFx(ctx, state);
 }

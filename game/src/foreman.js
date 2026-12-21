@@ -33,6 +33,8 @@ export const DARMO_REACTIONS = {
   'read:journal': 'You read my notes? Then you know why this edition matters.',
   'pull:lamp': 'More light? The shadows in here were always longer than the room.',
   'turn:rounce': 'Easy on the rounce. The bed runs in, the bed runs out. That is all it does.',
+  'look:stool': 'Leave my stool be, nak. I will sit on it again when the edition is out.',
+  'look:shelf': 'The coloured inks dried up when the owner stopped paying for them. Black is all we need tonight.',
   'open:door': 'Go on. Take the proof with you. Somebody should read the last edition.',
 };
 
@@ -68,6 +70,8 @@ const MEMORY_WORDS = {
   'turn:rounce': 'turned the rounce',
   'talk:tube': 'called down the tube',
   'open:door': 'opened the door',
+  'look:stool': 'looked at my stool',
+  'look:shelf': 'checked my ink shelf',
 };
 
 export function memoryWords(key) {

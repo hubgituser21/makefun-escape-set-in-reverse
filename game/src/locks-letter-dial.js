@@ -9,6 +9,7 @@ import { remember, speak } from './foreman.js';
 import { hasItem } from './inventory.js';
 import { drawItemIcon } from './item-icons.js';
 import { sfx } from './audio.js';
+import { thump } from './feedback-fx.js';
 
 const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const RING = { x: CARD.x + 360, y: CARD.y + 150, w: 84, h: 180, gap: 8 };
@@ -38,6 +39,7 @@ function tryDoor(state) {
     remember(state, 'open:door');
     sfx('unlock');
     setTimeout(() => sfx('door'), 200);
+    thump(state, 0.5);
     o.result = 'open';
     say(state, `${entry}. The rings click home, the bolt draws back, and cold dawn air comes under the door.`);
     setTimeout(() => {

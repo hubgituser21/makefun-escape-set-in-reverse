@@ -80,16 +80,23 @@ export function drawLighting(ctx, state, w, h) {
   ctx.moveTo(22, 60); ctx.lineTo(76, 70); ctx.lineTo(300, 480); ctx.lineTo(150, 500);
   ctx.fill();
   // the lamp's warm cone
-  const cone = ctx.createLinearGradient(0, LAMP.y, 0, 430);
-  cone.addColorStop(0, `rgba(255,200,110,${0.32 + bright * 0.1 + flicker})`);
-  cone.addColorStop(1, 'rgba(255,170,70,0.02)');
-  ctx.fillStyle = cone;
-  ctx.beginPath();
-  ctx.moveTo(LAMP.x - 34, LAMP.y);
-  ctx.lineTo(LAMP.x + 34, LAMP.y);
-  ctx.lineTo(LAMP.x + 260, 430);
-  ctx.lineTo(LAMP.x - 260, 430);
-  ctx.fill();
+  // the cone is soft at its edges: a radial falloff, clipped to a widening wedge, drawn twice
+  for (const [spread, alpha] of [[300, 0.12], [220, 0.16]]) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(LAMP.x - 30, LAMP.y);
+    ctx.lineTo(LAMP.x + 30, LAMP.y);
+    ctx.lineTo(LAMP.x + spread, 440);
+    ctx.lineTo(LAMP.x - spread, 440);
+    ctx.clip();
+    const cone = ctx.createRadialGradient(LAMP.x, LAMP.y, 10, LAMP.x, LAMP.y, 330);
+    cone.addColorStop(0, `rgba(255,210,120,${alpha * 2 + bright * 0.08 + flicker})`);
+    cone.addColorStop(0.6, `rgba(255,180,80,${alpha})`);
+    cone.addColorStop(1, 'rgba(255,170,70,0)');
+    ctx.fillStyle = cone;
+    ctx.fillRect(0, 0, w, h);
+    ctx.restore();
+  }
   const pool = ctx.createRadialGradient(LAMP.x, 420, 10, LAMP.x, 420, 230);
   pool.addColorStop(0, `rgba(255,190,100,${0.22 + bright * 0.1})`);
   pool.addColorStop(1, 'rgba(255,190,100,0)');

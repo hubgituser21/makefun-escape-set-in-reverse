@@ -146,10 +146,12 @@ export function drawPress(ctx, state) {
   ctx.beginPath();
   ctx.ellipse(462, 418, 170, 16, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = 'rgba(10,5,0,0.35)';
-  ctx.beginPath();
-  ctx.moveTo(372, 150); ctx.lineTo(560, 150); ctx.lineTo(590, 372); ctx.lineTo(340, 372);
-  ctx.fill();
+  // its soft shadow on the wainscot behind
+  const back = ctx.createRadialGradient(462, 330, 20, 462, 330, 170);
+  back.addColorStop(0, 'rgba(10,5,0,0.45)');
+  back.addColorStop(1, 'rgba(10,5,0,0)');
+  ctx.fillStyle = back;
+  ctx.fillRect(290, 200, 344, 172);
   // legs and base
   ctx.fillStyle = iron(ctx, 340, 340, 600, 420);
   ctx.fillRect(350, 352, 24, 64);

@@ -7,6 +7,7 @@ import { remember, speak, tubeAdvice } from './foreman.js';
 import { addJournalPage } from './journal.js';
 import { openOverlay } from './overlays.js';
 import { sfx } from './audio.js';
+import { thump } from './feedback-fx.js';
 
 const take = (state, key) => {
   state.taken[key] = true;
@@ -172,6 +173,7 @@ export const HOTSPOTS = [
         return;
       }
       sfx('press');
+      thump(state, 1);
       f.proofPulled = true;
       f.paperLoaded = false;
       solve(state, 'proof');
@@ -286,6 +288,22 @@ export const HOTSPOTS = [
       addJournalPage(state, 1);
       remember(state, 'read:journal');
       openOverlay(state, 'journal');
+    },
+  },
+  {
+    id: 'stool', name: "Foreman's stool", rect: { x: 170, y: 414, w: 88, h: 92 }, pill: { x: 120, y: 388 },
+    verb: () => 'LOOK',
+    act(state) {
+      remember(state, 'look:stool');
+      say(state, 'His stool, and his black peci on it — grey with dust, as if nobody has sat here for years. The voice in the tube was here a minute ago… wasn’t it?');
+    },
+  },
+  {
+    id: 'shelf', name: 'Ink shelf', rect: { x: 608, y: 190, w: 104, h: 40 }, pill: { x: 596, y: 162 },
+    verb: () => 'LOOK',
+    act(state) {
+      remember(state, 'look:shelf');
+      say(state, 'Tins of red, blue and gold ink, all dried solid. Only the black tin on the bench is still wet.');
     },
   },
   {

@@ -294,6 +294,65 @@ function drawDryingLine(ctx, rand) {
   }
 }
 
+function drawInkShelf(ctx, rand) {
+  // a shelf of ink tins and jars between the press and the door
+  ctx.fillStyle = 'rgba(0,0,0,0.4)';
+  ctx.fillRect(616, 226, 96, 8);
+  ctx.fillStyle = '#5a3a1e';
+  ctx.fillRect(612, 218, 96, 8);
+  ctx.fillStyle = '#3a2412';
+  ctx.fillRect(620, 226, 6, 14);
+  ctx.fillRect(694, 226, 6, 14);
+  const colours = ['#a83a28', '#2a3a6a', '#1a1a1a', '#c99a3a', '#2a5a3a'];
+  let x = 616;
+  for (let i = 0; i < 6; i++) {
+    const w = 10 + Math.floor(rand() * 6);
+    const h = 14 + Math.floor(rand() * 12);
+    ctx.fillStyle = colours[i % colours.length];
+    ctx.fillRect(x, 218 - h, w, h);
+    ctx.fillStyle = 'rgba(255,240,200,0.5)';
+    ctx.fillRect(x + 2, 218 - h + 4, w - 4, 4);
+    ctx.fillStyle = 'rgba(255,255,255,0.15)';
+    ctx.fillRect(x + 1, 218 - h, 2, h);
+    x += w + 3;
+  }
+}
+
+function drawStool(ctx) {
+  // the foreman's stool, and his peci on it, grey with dust
+  ctx.fillStyle = 'rgba(0,0,0,0.5)';
+  ctx.beginPath();
+  ctx.ellipse(214, 502, 44, 8, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#4a2e18';
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.moveTo(186, 446); ctx.lineTo(176, 502);
+  ctx.moveTo(242, 446); ctx.lineTo(252, 502);
+  ctx.moveTo(206, 450); ctx.lineTo(204, 498);
+  ctx.stroke();
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(182, 478); ctx.lineTo(246, 478);
+  ctx.stroke();
+  ctx.fillStyle = '#7a5030';
+  ctx.beginPath();
+  ctx.ellipse(214, 446, 40, 9, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#5a3a20';
+  ctx.fillRect(174, 446, 80, 6);
+  // the peci
+  ctx.fillStyle = '#26232a';
+  ctx.beginPath();
+  ctx.moveTo(196, 442); ctx.lineTo(198, 424);
+  ctx.quadraticCurveTo(214, 418, 230, 424);
+  ctx.lineTo(232, 442);
+  ctx.quadraticCurveTo(214, 446, 196, 442);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(190,180,160,0.35)';
+  ctx.fillRect(199, 423, 30, 4);
+}
+
 function drawPaperStack(ctx, rand) {
   const x = 606;
   for (let i = 0; i < 16; i++) {
@@ -435,6 +494,8 @@ export function paintStaticRoom() {
   drawDoorFrame(ctx);
   drawDryingLine(ctx, rand);
   drawCabinet(ctx, rand);
+  drawInkShelf(ctx, rand);
+  drawStool(ctx);
   drawPaperStack(ctx, rand);
   drawBasket(ctx);
   drawBench(ctx);

@@ -96,6 +96,8 @@ export function stageShot(state, name) {
   const stage = SHOTS[name];
   if (!stage) return false;
   stage(state);
+  state.fx = [];
+  state.anim.thump = 0;
   state.frozen = true;
   state.stamp = 3.2;
   return true;

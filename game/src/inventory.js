@@ -4,6 +4,7 @@ import { SLOT_COUNT } from './layout.js';
 import { say, solve } from './state.js';
 import { remember } from './foreman.js';
 import { sfx } from './audio.js';
+import { addFly } from './feedback-fx.js';
 
 export const ITEMS = {
   knife: { name: 'Palette knife', look: 'A thin steel palette knife, its blade stiff with old ink.' },
@@ -30,6 +31,7 @@ export function addItem(state, id) {
   if (state.inv.includes(id) || state.inv.length >= SLOT_COUNT) return false;
   state.inv.push(id);
   state.hand = state.inv.length - 1;
+  addFly(state, id, state.hand);
   sfx('pickup');
   return true;
 }

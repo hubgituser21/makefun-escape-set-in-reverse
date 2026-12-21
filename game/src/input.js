@@ -10,6 +10,7 @@ import { availableMoves } from './next-moves.js';
 import { MOVE_ROWS } from './ui-panels.js';
 import { unlockAudio, toggleMute, sfx } from './audio.js';
 import { say } from './state.js';
+import { addRing } from './feedback-fx.js';
 
 function canvasPoint(canvas, e) {
   const r = canvas.getBoundingClientRect();
@@ -26,6 +27,8 @@ function useSlot(state, i) {
 
 export function clickAt(state, x, y) {
   if (state.ended && state.overlay?.kind !== 'ending') return;
+  state.lastClick = { x, y };
+  addRing(state, x, y);
   // inventory slots
   for (let i = 0; i < SLOT_COUNT; i++) {
     if (inside(slotRect(i), x, y)) {

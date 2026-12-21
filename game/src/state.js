@@ -1,6 +1,7 @@
 // The whole game state in one plain object, so it can be saved, restored and staged for screenshots.
 
 import { makePuzzle } from './seed.js';
+import { addStamp } from './feedback-fx.js';
 
 export const DEADLINE_SECONDS = 15 * 60;
 export const HINT_COST_SECONDS = 30;
@@ -52,6 +53,8 @@ export function createState(seed) {
     anim: { lever: 0, drawer: 0, safe: 0, door: 0, shake: 0, flash: 0, rounce: 0, rounceTarget: 0 },
     animTargets: { lever: 0, drawer: 0, safe: 0, door: 0 },
     touched: {},
+    fx: [],
+    lastClick: null,
     dial: ['A', 'A', 'A', 'A', 'A'],
     pressWarned: false,
     stamp: 0,
@@ -72,7 +75,10 @@ export function locksOpen(state) {
 
 /** Marks a puzzle solved (once) and resets the stall clock that gates hints. */
 export function solve(state, id) {
-  if (!isSolved(state, id)) state.solved.push(id);
+  if (!isSolved(state, id)) {
+    state.solved.push(id);
+    addStamp(state, `SOLVED ${state.solved.length} OF ${PUZZLES.length}`);
+  }
   state.lastProgress = state.elapsed;
 }
 

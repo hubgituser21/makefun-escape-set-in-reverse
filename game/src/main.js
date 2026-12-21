@@ -10,6 +10,7 @@ import { chooseEnding } from './endings.js';
 import { openOverlay } from './overlays.js';
 import { speak } from './foreman.js';
 import { sfx } from './audio.js';
+import { updateFx } from './feedback-fx.js';
 
 const params = new URLSearchParams(location.search);
 const shot = params.get('shot');
@@ -34,6 +35,7 @@ function approach(cur, target, rate, dt) {
 function update(dt) {
   state.stamp += dt;
   if (state.frozen) return;
+  updateFx(state, dt);
   if (!state.ended && !document.hidden) state.elapsed += dt;
   const a = state.anim;
   const t = state.animTargets;

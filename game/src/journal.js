@@ -3,6 +3,7 @@
 
 import { CARD } from './layout.js';
 import { font, roundRect, SANS, SERIF, drawWrapped } from './text.js';
+import { FADED } from './inks.js';
 import { drawCard, drawButton, hit } from './overlays.js';
 import { sfx } from './audio.js';
 
@@ -45,11 +46,11 @@ const PREV = { x: CARD.x + 24, y: CARD.y + CARD.h - 60, w: 120, h: 40 };
 const NEXT = { x: CARD.x + CARD.w - 144, y: CARD.y + CARD.h - 60, w: 120, h: 40 };
 
 function drawPage(ctx, page, found, x, y, w, h) {
-  ctx.fillStyle = found ? '#efe3c4' : '#3a2e20';
+  ctx.fillStyle = found ? '#fff6dc' : '#c9b688';
   roundRect(ctx, x, y, w, h, 6);
   ctx.fill();
   if (!found) {
-    ctx.fillStyle = '#8a7a5a';
+    ctx.fillStyle = FADED;
     font(ctx, 18, 'italic', SERIF);
     ctx.fillText(`Page ${page.n} — torn out.`, x + 24, y + 48);
     font(ctx, 15, 'normal', SERIF);

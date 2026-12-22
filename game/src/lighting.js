@@ -66,7 +66,7 @@ export function drawLighting(ctx, state, w, h) {
   const dark = ctx.createRadialGradient(470, 280, 140, 470, 280, 640);
   dark.addColorStop(0, 'rgba(0,0,0,0)');
   dark.addColorStop(0.55, `rgba(8,4,10,${0.08 - bright * 0.04})`);
-  dark.addColorStop(1, `rgba(4,2,8,${0.46 - bright * 0.12})`);
+  dark.addColorStop(1, `rgba(4,2,8,${0.22 - bright * 0.12})`);
   ctx.fillStyle = dark;
   ctx.fillRect(0, 0, w, h);
   ctx.save();
@@ -78,36 +78,23 @@ export function drawLighting(ctx, state, w, h) {
   ctx.fillStyle = wall;
   ctx.fillRect(0, 0, 260, 320);
   const moon = ctx.createLinearGradient(40, 100, 300, 500);
-  moon.addColorStop(0, 'rgba(110,150,220,0.30)');
+  moon.addColorStop(0, 'rgba(90,140,210,0.24)');
   moon.addColorStop(1, 'rgba(60,90,160,0)');
   ctx.fillStyle = moon;
   ctx.beginPath();
   ctx.moveTo(22, 60); ctx.lineTo(78, 64); ctx.lineTo(340, 500); ctx.lineTo(190, 520);
   ctx.fill();
-  // warm room light, so wood, iron and paper all read
-  const warm = ctx.createRadialGradient(LAMP.x + 120, 260, 30, LAMP.x + 120, 260, 520);
-  warm.addColorStop(0, `rgba(255,190,110,${0.16 + bright * 0.06 + flicker})`);
-  warm.addColorStop(1, 'rgba(255,170,80,0)');
-  ctx.fillStyle = warm;
-  ctx.fillRect(0, 0, w, h);
-  // the lamp's own cone: narrow and faint, over the type cases
-  ctx.save();
-  ctx.beginPath();
-  ctx.moveTo(LAMP.x - 30, LAMP.y);
-  ctx.lineTo(LAMP.x + 30, LAMP.y);
-  ctx.lineTo(LAMP.x + 150, 470);
-  ctx.lineTo(LAMP.x - 150, 470);
-  ctx.clip();
-  const cone = ctx.createRadialGradient(LAMP.x, LAMP.y, 8, LAMP.x, LAMP.y, 380);
-  cone.addColorStop(0, `rgba(255,215,130,${0.26 + bright * 0.08 + flicker})`);
-  cone.addColorStop(0.5, 'rgba(255,190,90,0.08)');
+  // the lamp's own cone: narrow and faint, over the type cases (the wider pool is the printer's work)
+  const cone = ctx.createLinearGradient(0, LAMP.y, 0, 400);
+  cone.addColorStop(0, `rgba(255,205,110,${0.20 + bright * 0.10 + flicker})`);
   cone.addColorStop(1, 'rgba(255,170,70,0)');
   ctx.fillStyle = cone;
-  ctx.fillRect(0, 0, w, h);
-  ctx.restore();
+  ctx.beginPath();
+  ctx.moveTo(LAMP.x - 32, LAMP.y); ctx.lineTo(LAMP.x + 32, LAMP.y); ctx.lineTo(LAMP.x + 130, 400); ctx.lineTo(LAMP.x - 130, 400);
+  ctx.fill();
   // the small work light over the bench, so the tin and the knife can be found
   const work = ctx.createRadialGradient(830, 398, 6, 830, 398, 130);
-  work.addColorStop(0, 'rgba(255,190,110,0.30)');
+  work.addColorStop(0, `rgba(255,180,90,${0.16 * (1 - state.anim.door)})`);
   work.addColorStop(1, 'rgba(255,190,110,0)');
   ctx.fillStyle = work;
   ctx.fillRect(700, 270, 216, 256);
@@ -115,18 +102,23 @@ export function drawLighting(ctx, state, w, h) {
   const d = state.anim.door;
   if (d > 0.05) {
     const glow = ctx.createRadialGradient(766, 300, 20, 766, 300, 420);
-    glow.addColorStop(0, `rgba(255,200,130,${0.45 * d})`);
+    glow.addColorStop(0, `rgba(255,180,90,${0.05 * d})`);
     glow.addColorStop(1, 'rgba(255,170,110,0)');
     ctx.fillStyle = glow;
     ctx.fillRect(300, 0, 616, h);
     const shaft = ctx.createLinearGradient(766, 372, 560, 526);
-    shaft.addColorStop(0, `rgba(255,214,150,${0.55 * d})`);
+    shaft.addColorStop(0, `rgba(255,200,110,${0.42 * d})`);
     shaft.addColorStop(1, 'rgba(255,190,130,0)');
     ctx.fillStyle = shaft;
     ctx.beginPath();
     ctx.moveTo(724, 372); ctx.lineTo(810, 372); ctx.lineTo(900, 526); ctx.lineTo(470, 526);
     ctx.fill();
   }
+  ctx.restore();
+}
+
+/** Dust turning in the lamp's light, drawn over the printed picture. */
+export function drawDust(ctx, state) {
   // dust motes turning in the lamp's light
   for (const m of dust) {
     const t = state.stamp * m.speed;
@@ -138,5 +130,4 @@ export function drawLighting(ctx, state, w, h) {
     ctx.arc(x, y, m.r, 0, Math.PI * 2);
     ctx.fill();
   }
-  ctx.restore();
 }

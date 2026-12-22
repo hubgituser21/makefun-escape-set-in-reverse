@@ -22,10 +22,12 @@ The clue has been on the wall since you walked in: a line of lead type in a comp
 ### What's in the room
 
 - **3 chained locks**: a padlock on the type-case drawer, a 4-digit keypad on the paper safe, and a 5-ring letter dial on the door.
-- **9 puzzles** in a chain you can reason out, **10 items**, **19 hotspots**, **4 endings**, a foreman who reacts to what you did, 4 hidden journal pages, and tiered hints.
+- **9 puzzles** in a chain you can reason out, **10 items**, **21 hotspots**, **4 endings**, a foreman who reacts to what you did, 4 hidden journal pages, and tiered hints.
 - **Seeded nights**: every game draws its own safe code and door word (140,000 combinations).
 - **Every room proven to open**: `node tools/prove-rooms.mjs` runs the game's own modules, searches the fewest moves out (16), then plays all 140,000 rooms reading the answers only from the wall and the proof, and checks that the traps (a wrong code, the word dialled forwards) hold. It caught a palindrome door word, since replaced.
 - **Moves and marks**: the panel counts your moves against the fewest; the ending card scores four marks of a compositor and replays what Pak Darmo remembers of your night.
+- **A page of newsprint**: the screen is laid out as the paper's last edition and the room is its press photograph. The room is painted flat, then printed by one hand-written WebGL pass (`game/src/print-look.js`): ink outlines, a cool and a warm ink chosen by lamplight, one spot red, a halftone screen, colour slightly off register. Signs and type are inked on top so they stay sharp.
+- **The ink follows the night**: teal at first, green when you lean in to the safe, red once two locks are open or midnight is near, gold when the door opens on the dawn.
 - Everything is drawn and synthesised by code: no image, sound or font files, no libraries, no network.
 
 ## Run it

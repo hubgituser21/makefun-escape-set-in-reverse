@@ -2,7 +2,7 @@
 // the composing stick with its backwards line, the clock, the iron hand press, the padlocked drawer,
 // the paper safe with its keypad, the door with its letter dial, and the things on the workbench.
 
-import { font, SERIF, SANS, TYPE, roundRect, drawMirroredText } from './text.js';
+import { font, fitText, SERIF, SANS, TYPE, roundRect, drawMirroredText, letters } from './text.js';
 import { stickLine, codeString } from './clues.js';
 
 function iron(ctx, x0, y0, x1, y1) {
@@ -48,84 +48,118 @@ export function drawStick(ctx, state) {
     ctx.fillStyle = i % 2 ? '#80868e' : '#8a9098';
     ctx.fillRect(x + 8 + i * cell, y + 6, cell - 1, 33);
   }
-  ctx.fillStyle = '#121316';
-  font(ctx, 17, 'bold', TYPE);
   // typeset right-to-left and mirrored: the line reads backwards from the room
   const reversed = [...line].reverse().join('');
-  for (let i = 0; i < reversed.length; i++) {
-    drawMirroredText(ctx, reversed[i], x + 8 + i * cell + cell / 2, y + 28);
-  }
+  letters(ctx, (c) => {
+    c.fillStyle = '#0b0c0e';
+    font(c, 18, 'bold', TYPE);
+    for (let i = 0; i < reversed.length; i++) drawMirroredText(c, reversed[i], x + 8 + i * cell + cell / 2, y + 28);
+  });
 }
 
-/** After the mirror has been read, the compositor's hand mirror hangs under the stick, showing the line the right way round. */
+/** The compositor's hand mirror, hung under the stick once it has been read. */
+const GLASS = { cx: 452, cy: 121, rx: 170, ry: 61 };
+
+function glassPath(ctx, grow = 0) {
+  const { cx, cy, rx, ry } = GLASS;
+  // a squarish oval: more glass for the words than a plain ellipse
+  ctx.beginPath();
+  for (let i = 0; i <= 72; i++) {
+    const a = (i / 72) * Math.PI * 2;
+    const c = Math.cos(a);
+    const n = Math.sin(a);
+    const x = cx + Math.sign(c) * Math.abs(c) ** 0.72 * (rx + grow);
+    const y = cy + Math.sign(n) * Math.abs(n) ** 0.72 * (ry + grow);
+    if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+  }
+  ctx.closePath();
+}
+
 export function drawHandMirror(ctx, state) {
   if (!state.flags.mirrorRead) return;
-  const cx = 452;
-  const cy = 96;
-  const rx = 168;
-  const ry = 34;
-  // handle, angled down to the left, turned wood with a brass ferrule
+  const { cx, cy, rx, ry } = GLASS;
+  // turned wooden handle with a brass ferrule, down to the left
   ctx.save();
-  ctx.translate(cx - rx + 12, cy + 16);
-  ctx.rotate(-0.55);
-  ctx.fillStyle = 'rgba(0,0,0,0.4)';
-  roundRect(ctx, -60, 4, 64, 16, 7);
+  ctx.translate(cx - rx + 20, cy + ry - 16);
+  ctx.rotate(-0.72);
+  ctx.fillStyle = 'rgba(0,0,0,0.45)';
+  roundRect(ctx, -92, 2, 92, 22, 10);
   ctx.fill();
-  const wood = ctx.createLinearGradient(0, -8, 0, 8);
-  wood.addColorStop(0, '#a8683a');
-  wood.addColorStop(0.5, '#6a3a1a');
+  const wood = ctx.createLinearGradient(0, -10, 0, 10);
+  wood.addColorStop(0, '#d08a4a');
+  wood.addColorStop(0.45, '#8a4c22');
   wood.addColorStop(1, '#3a1e0c');
   ctx.fillStyle = wood;
-  roundRect(ctx, -64, -7, 56, 14, 7);
+  roundRect(ctx, -98, -10, 84, 20, 10);
   ctx.fill();
-  ctx.fillStyle = brass(ctx, 0, -9, 0, 9);
-  ctx.fillRect(-12, -9, 14, 18);
+  ctx.fillStyle = 'rgba(40,18,6,0.8)';
+  for (const k of [-78, -70, -34]) ctx.fillRect(k, -10, 3, 20);
+  ctx.fillStyle = brass(ctx, 0, -13, 0, 13);
+  ctx.fillRect(-18, -13, 22, 26);
   ctx.restore();
-  // drop shadow on the wall
-  ctx.fillStyle = 'rgba(0,0,0,0.35)';
-  ctx.beginPath();
-  ctx.ellipse(cx + 8, cy + 8, rx + 8, ry + 8, 0, 0, Math.PI * 2);
-  ctx.fill();
-  // brass frame
-  ctx.fillStyle = brass(ctx, cx, cy - ry - 8, cx, cy + ry + 8);
-  ctx.beginPath();
-  ctx.ellipse(cx, cy, rx + 8, ry + 8, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(255,240,190,0.8)';
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.ellipse(cx, cy, rx + 6, ry + 6, 0, Math.PI * 1.05, Math.PI * 1.7);
-  ctx.stroke();
-  // the glass: silvered, cool, with the lit wall reflected faintly
-  const glass = ctx.createLinearGradient(cx, cy - ry, cx, cy + ry);
-  glass.addColorStop(0, '#eef6fb');
-  glass.addColorStop(0.55, '#b8cad6');
-  glass.addColorStop(1, '#7e96a6');
-  ctx.fillStyle = glass;
-  ctx.beginPath();
-  ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-  ctx.fill();
+  // its shadow on the wall
   ctx.save();
-  ctx.beginPath();
-  ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-  ctx.clip();
-  // the reflected stick: a grey band, and on it the line turned the right way round
-  ctx.fillStyle = 'rgba(120,128,138,0.55)';
-  ctx.fillRect(cx - rx, cy - 25, rx * 2, 28);
-  ctx.fillStyle = '#121a22';
-  font(ctx, 17, 'bold', TYPE);
-  ctx.textAlign = 'center';
-  ctx.fillText(stickLine(state), cx, cy - 5);
-  ctx.fillStyle = '#9a1a10';
-  font(ctx, 19, 'bold', TYPE);
-  ctx.fillText(`= ${codeString(state)}`, cx, cy + 22);
-  ctx.textAlign = 'left';
-  // a streak of light across the glass
-  ctx.fillStyle = 'rgba(255,255,255,0.35)';
-  ctx.beginPath();
-  ctx.moveTo(cx + 70, cy - ry); ctx.lineTo(cx + 96, cy - ry); ctx.lineTo(cx + 40, cy + ry); ctx.lineTo(cx + 14, cy + ry);
+  ctx.translate(9, 11);
+  ctx.fillStyle = 'rgba(0,0,0,0.5)';
+  glassPath(ctx, 10);
   ctx.fill();
   ctx.restore();
+  // brass frame: outer roll, dark groove, inner lip
+  ctx.fillStyle = brass(ctx, cx - rx, cy - ry - 11, cx - rx + 60, cy + ry + 11);
+  glassPath(ctx, 11);
+  ctx.fill();
+  ctx.fillStyle = '#4a2f0c';
+  glassPath(ctx, 5);
+  ctx.fill();
+  ctx.fillStyle = '#f7dd94';
+  glassPath(ctx, 3);
+  ctx.fill();
+  // studs round the frame
+  ctx.fillStyle = '#6a4612';
+  for (let i = 0; i < 28; i++) {
+    const a = (i / 28) * Math.PI * 2 + 0.05;
+    const c = Math.cos(a);
+    const n = Math.sin(a);
+    ctx.beginPath();
+    ctx.arc(cx + Math.sign(c) * Math.abs(c) ** 0.72 * (rx + 8), cy + Math.sign(n) * Math.abs(n) ** 0.72 * (ry + 8), 1.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // the glass, holding the lit room: lamp, stick and wall, turned round
+  ctx.save();
+  glassPath(ctx);
+  ctx.clip();
+  const glass = ctx.createRadialGradient(cx + 60, cy - 26, 8, cx, cy, rx * 1.15);
+  glass.addColorStop(0, '#fffdf0');
+  glass.addColorStop(0.55, '#f6e6b8');
+  glass.addColorStop(1, '#b98f4c');
+  ctx.fillStyle = glass;
+  ctx.fillRect(cx - rx, cy - ry, rx * 2, ry * 2);
+  // the reflected stick, steel ends and all
+  ctx.fillStyle = 'rgba(96,88,70,0.85)';
+  ctx.fillRect(cx - rx, cy - 42, rx * 2, 4);
+  ctx.fillRect(cx - rx, cy - 3, rx * 2, 4);
+  // streaks of light
+  ctx.fillStyle = 'rgba(255,255,255,0.55)';
+  for (const [dx, wide] of [[104, 20], [134, 7]]) {
+    ctx.beginPath();
+    ctx.moveTo(cx + dx, cy - ry); ctx.lineTo(cx + dx + wide, cy - ry);
+    ctx.lineTo(cx + dx + wide - 52, cy + ry); ctx.lineTo(cx + dx - 52, cy + ry);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+/** The words in the glass, the right way round. Inked over the printed picture so they stay sharp. */
+export function drawMirrorWords(ctx, state) {
+  if (!state.flags.mirrorRead || state.overlay?.kind === 'ending') return;
+  const { cx, cy } = GLASS;
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#17120c';
+  fitText(ctx, stickLine(state), cx, cy - 14, 304, 24, 'bold', TYPE);
+  ctx.fillStyle = '#b3241a';
+  font(ctx, 46, 'bold', TYPE);
+  ctx.fillText(codeString(state), cx, cy + 43);
+  ctx.textAlign = 'left';
 }
 
 export function drawClock(ctx, state, minutesPastEleven) {
@@ -209,16 +243,17 @@ function gear(ctx, x, y, r, teeth, angle, fill) {
 /** Cast iron: a dark body with a lit left edge (the lamp is to the left) and a deep right edge. */
 function castIron(ctx, path, x0, x1, y0, y1) {
   const g = ctx.createLinearGradient(x0, 0, x1, 0);
-  g.addColorStop(0, '#6a717a');
-  g.addColorStop(0.12, '#3a3f46');
-  g.addColorStop(0.6, '#1d2025');
-  g.addColorStop(1, '#0a0b0d');
+  g.addColorStop(0, '#93a3ae');
+  g.addColorStop(0.10, '#6c7c88');
+  g.addColorStop(0.32, '#44525d');
+  g.addColorStop(0.75, '#2a353e');
+  g.addColorStop(1, '#151c22');
   ctx.fillStyle = g;
   ctx.beginPath();
   path();
   ctx.fill();
   const v = ctx.createLinearGradient(0, y0, 0, y1);
-  v.addColorStop(0, 'rgba(255,230,180,0.10)');
+  v.addColorStop(0, 'rgba(190,220,235,0.16)');
   v.addColorStop(1, 'rgba(0,0,0,0.25)');
   ctx.fillStyle = v;
   ctx.beginPath();
@@ -226,10 +261,18 @@ function castIron(ctx, path, x0, x1, y0, y1) {
   ctx.fill();
 }
 
-export const PRESS = { cx: 470, pivot: { x: 580, y: 228 }, bar: 118 };
+/** `drop` sets the press low enough on the floor for the mirror to hang clear above its crown. */
+export const PRESS = { cx: 470, drop: 50, pivot: { x: 580, y: 228 }, bar: 118 };
 
 /** The iron hand press, the heart of the room: crown with the shop's name, cheeks, platen, bed, bar, gears. */
 export function drawPress(ctx, state) {
+  ctx.save();
+  ctx.translate(0, PRESS.drop);
+  paintPress(ctx, state);
+  ctx.restore();
+}
+
+function paintPress(ctx, state) {
   const lever = state.anim.lever; // 0 rest .. 1 pulled
   const cx = PRESS.cx;
   // hard shadows: on the floor (cast down and to the right) and on the wainscot behind
@@ -287,30 +330,16 @@ export function drawPress(ctx, state) {
   ctx.stroke();
   ctx.fillStyle = '#0e0f12';
   ctx.fillRect(340, 196, 260, 4);
-  // the crest: a brass sun on top of the crown
-  ctx.fillStyle = brass(ctx, cx - 14, 134, cx + 14, 160);
-  ctx.beginPath();
-  ctx.arc(cx, 150, 11, Math.PI, 0);
-  ctx.fill();
-  ctx.strokeStyle = '#d8b25a';
-  ctx.lineWidth = 2;
-  for (let i = 0; i < 9; i++) {
-    const a = Math.PI + (i / 8) * Math.PI;
-    ctx.beginPath();
-    ctx.moveTo(cx + Math.cos(a) * 14, 150 + Math.sin(a) * 14);
-    ctx.lineTo(cx + Math.cos(a) * 20, 150 + Math.sin(a) * 20);
-    ctx.stroke();
-  }
-  ctx.textAlign = 'center';
-  ctx.fillStyle = 'rgba(0,0,0,0.6)';
-  font(ctx, 17, 'bold', SERIF);
-  ctx.fillText('SINAR TIMBAL', cx + 1, 181);
-  ctx.fillStyle = '#e8c068';
-  ctx.fillText('SINAR TIMBAL', cx, 180);
-  ctx.fillStyle = '#b8924a';
-  font(ctx, 9, 'bold', SANS);
-  ctx.fillText('SEMARANG · 1931', cx, 193);
-  ctx.textAlign = 'left';
+  letters(ctx, (c) => {
+    c.textAlign = 'center';
+    font(c, 21, 'bold', SERIF);
+    c.fillStyle = '#0a0806';
+    c.fillText('SINAR TIMBAL', cx + 1.5, 180.5);
+    c.fillStyle = '#ffd684';
+    c.fillText('SINAR TIMBAL', cx, 179);
+    font(c, 10, 'bold', SANS);
+    c.fillText('SEMARANG · 1931', cx, 193);
+  });
   // toggle and piston down to the platen, which drops when the bar is pulled
   const drop = lever * 24;
   const piston = ctx.createLinearGradient(cx - 9, 0, cx + 9, 0);
@@ -332,10 +361,12 @@ export function drawPress(ctx, state) {
   ctx.fillRect(392, 308, 156, 22);
   ctx.fillStyle = state.flags.formeInked ? '#0a0a0e' : '#9aa0a8';
   ctx.fillRect(398, 311, 144, 16);
-  ctx.fillStyle = state.flags.formeInked ? '#3a3a46' : '#1a1b1e';
-  font(ctx, 12, 'bold', TYPE);
   const word = state.flags.sortSet ? state.puzzle.word : ` ${state.puzzle.word.slice(1)}`;
-  drawMirroredText(ctx, word.split('').join(' '), cx, 324);
+  letters(ctx, (c) => {
+    c.fillStyle = state.flags.formeInked ? '#8a8f9a' : '#0b0c0e';
+    font(c, 14, 'bold', TYPE);
+    drawMirroredText(c, word.split('').join(' '), cx, 324);
+  });
   if (!state.flags.sortSet) {
     ctx.fillStyle = '#d8372d';
     ctx.fillRect(496, 313, 9, 13);
@@ -400,31 +431,6 @@ export function drawPress(ctx, state) {
   ctx.fill();
 }
 
-/** Things on the floor in front of the press: a tied bundle of last week's papers. */
-export function drawFloorThings(ctx) {
-  const x = 470;
-  const y = 446;
-  ctx.fillStyle = 'rgba(0,0,0,0.45)';
-  ctx.beginPath();
-  ctx.ellipse(x + 50, y + 30, 58, 7, 0, 0, Math.PI * 2);
-  ctx.fill();
-  for (let i = 0; i < 7; i++) {
-    ctx.fillStyle = i % 2 ? '#e6d8b4' : '#d2c29a';
-    ctx.fillRect(x + (i % 3) - 1, y + 26 - i * 4, 100, 4);
-  }
-  ctx.fillStyle = '#2a2018';
-  for (let i = 0; i < 6; i++) ctx.fillRect(x + 8 + i * 15, y + 2, 10, 1.5);
-  ctx.fillStyle = '#1a140e';
-  font(ctx, 8, 'bold', SERIF);
-  ctx.fillText('SUARA SINAR', x + 6, y + 0);
-  ctx.strokeStyle = '#a8823c';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(x + 30, y - 4); ctx.lineTo(x + 30, y + 30);
-  ctx.moveTo(x + 70, y - 4); ctx.lineTo(x + 70, y + 30);
-  ctx.stroke();
-}
-
 export function drawDrawerLock(ctx, state) {
   const open = state.anim.drawer;
   const x = 114;
@@ -441,6 +447,15 @@ export function drawDrawerLock(ctx, state) {
     ctx.fillStyle = '#b89650';
     ctx.fillRect(x + 72, y + out * 0.5 + 10, 28, 6);
   }
+  // its paper label rides with it
+  const ly = y + open * 11;
+  ctx.fillStyle = '#e8d8b0';
+  ctx.fillRect(x + 12, ly + 6, 30, 11);
+  letters(ctx, (c) => {
+    c.fillStyle = '#9a1d14';
+    font(c, 10, 'bold', TYPE);
+    c.fillText('HEAD', x + 15, ly + 15);
+  });
   // padlock on the drawer's hasp
   const px = 200;
   const py = y + 12 + open * 26;
@@ -470,18 +485,19 @@ export function drawSafe(ctx, state) {
   ctx.ellipse(x + w / 2 + 10, y + h + 4, 84, 10, 0, 0, Math.PI * 2);
   ctx.fill();
   const body = ctx.createLinearGradient(x, y, x + w, y + h);
-  body.addColorStop(0, '#4c5a4a');
-  body.addColorStop(1, '#1c241c');
+  body.addColorStop(0, '#6d8a78');
+  body.addColorStop(1, '#33463b');
   ctx.fillStyle = body;
   roundRect(ctx, x, y, w, h, 8);
   ctx.fill();
-  ctx.fillStyle = '#2a332a';
+  ctx.fillStyle = '#22302a';
   ctx.fillRect(x + w, y + 10, 12, h - 10);
-  ctx.fillStyle = '#c9a14a';
-  font(ctx, 10, 'bold', SERIF);
-  ctx.textAlign = 'center';
-  ctx.fillText('KERTAS · PAPER', x + w / 2, y + 18);
-  ctx.textAlign = 'left';
+  letters(ctx, (c) => {
+    c.fillStyle = '#ffd684';
+    font(c, 11, 'bold', SERIF);
+    c.textAlign = 'center';
+    c.fillText('KERTAS · PAPER', x + w / 2, y + 18);
+  });
   const open = state.anim.safe;
   if (open > 0) {
     ctx.fillStyle = '#0c0a08';
@@ -494,8 +510,8 @@ export function drawSafe(ctx, state) {
   // the door (swings toward the left as it opens)
   const dw = (w - 24) * (1 - open * 0.85);
   const door = ctx.createLinearGradient(x + 12, y + 26, x + 12 + dw, y + h - 12);
-  door.addColorStop(0, '#5e6e5c');
-  door.addColorStop(1, '#2c362c');
+  door.addColorStop(0, '#86a491');
+  door.addColorStop(1, '#48604f');
   ctx.fillStyle = door;
   ctx.fillRect(x + 12, y + 26, dw, h - 38);
   if (open < 0.5) {
@@ -534,36 +550,49 @@ export function drawDoor(ctx, state) {
   if (open > 0) {
     // dawn over the harbour roofs of Semarang
     const sky = ctx.createLinearGradient(x, y, x, y + h);
-    sky.addColorStop(0, '#34477a');
-    sky.addColorStop(0.45, '#c8707a');
-    sky.addColorStop(0.75, '#ffb866');
-    sky.addColorStop(1, '#ffe8b0');
+    sky.addColorStop(0, '#1d2848');
+    sky.addColorStop(0.35, '#6a4256');
+    sky.addColorStop(0.65, '#b8622c');
+    sky.addColorStop(1, '#f0b850');
     ctx.fillStyle = sky;
     ctx.fillRect(x, y, w, h);
     ctx.save();
     ctx.beginPath();
     ctx.rect(x, y, w, h);
     ctx.clip();
-    const sun = ctx.createRadialGradient(x + 58, y + 214, 4, x + 58, y + 214, 70);
-    sun.addColorStop(0, 'rgba(255,250,220,1)');
-    sun.addColorStop(0.3, 'rgba(255,230,160,0.8)');
+    const sun = ctx.createRadialGradient(x + 62, y + 176, 17, x + 62, y + 176, 66);
+    sun.addColorStop(0, 'rgba(255,240,170,1)');
+    sun.addColorStop(0.06, 'rgba(255,190,90,0.55)');
     sun.addColorStop(1, 'rgba(255,200,120,0)');
     ctx.fillStyle = sun;
     ctx.fillRect(x, y, w, h);
-    ctx.fillStyle = '#3a2430';
+    ctx.fillStyle = '#120a10';
     ctx.beginPath();
     ctx.moveTo(x, y + h);
-    ctx.lineTo(x, y + 224); ctx.lineTo(x + 14, y + 212); ctx.lineTo(x + 28, y + 224);
-    ctx.lineTo(x + 30, y + 232); ctx.lineTo(x + 50, y + 218); ctx.lineTo(x + 70, y + 232);
-    ctx.lineTo(x + 72, y + 210); ctx.lineTo(x + 76, y + 210); ctx.lineTo(x + 78, y + 236);
-    ctx.lineTo(x + w, y + 228); ctx.lineTo(x + w, y + h);
+    // tiled roofs, stepping down to the harbour, and a mosque's small dome
+    for (const [dx, dy] of [[0, 196], [16, 180], [34, 200], [38, 214], [52, 214], [52, 206], [56, 199], [60, 206], [60, 216], [72, 204], [88, 216]]) ctx.lineTo(x + dx, y + dy);
+    ctx.lineTo(x + w, y + h);
     ctx.fill();
+    // a coconut palm, black against the light
+    ctx.strokeStyle = '#120a10';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(x + 26, y + 200);
+    ctx.quadraticCurveTo(x + 32, y + 150, x + 24, y + 112);
+    ctx.stroke();
+    ctx.lineWidth = 2.4;
+    for (const [ex, ey, cx2, cy2] of [[-20, 12, -12, -10], [-15, -10, -8, -14], [4, -20, 0, -12], [20, -6, 12, -14], [22, 14, 16, -8], [8, 20, 10, 2]]) {
+      ctx.beginPath();
+      ctx.moveTo(x + 24, y + 112);
+      ctx.quadraticCurveTo(x + 24 + cx2, y + 112 + cy2, x + 24 + ex, y + 112 + ey);
+      ctx.stroke();
+    }
     ctx.restore();
   }
   const dw = w * (1 - open * 0.8);
   const g = ctx.createLinearGradient(x, y, x + dw, y);
-  g.addColorStop(0, '#5a3a20');
-  g.addColorStop(1, '#3a2412');
+  g.addColorStop(0, '#7a4e2a');
+  g.addColorStop(1, '#55341a');
   ctx.fillStyle = g;
   ctx.fillRect(x, y, dw, h);
   if (open > 0.2) return;
@@ -594,12 +623,13 @@ export function drawDialCylinder(ctx, state, x, y, w, h) {
     rg.addColorStop(1, '#3a2a10');
     ctx.fillStyle = rg;
     ctx.fillRect(rx + 1, y + 4, rw - 2, h - 8);
-    ctx.fillStyle = '#1a1006';
-    font(ctx, Math.round(h * 0.42), 'bold', TYPE);
-    ctx.textAlign = 'center';
-    ctx.fillText(rings[i], rx + rw / 2, y + h / 2 + h * 0.15);
+    letters(ctx, (c) => {
+      c.fillStyle = '#120a04';
+      font(c, Math.round(h * 0.46), 'bold', TYPE);
+      c.textAlign = 'center';
+      c.fillText(rings[i], rx + rw / 2, y + h / 2 + h * 0.15);
+    });
   }
-  ctx.textAlign = 'left';
   ctx.fillStyle = state.flags.doorOpen ? '#5aff7a' : '#c8372d';
   ctx.fillRect(x + 4, y + h - 3, w - 8, 2);
 }
@@ -620,9 +650,11 @@ export function drawBenchItems(ctx, state) {
   ctx.fillRect(tx, ty, 44, 28);
   ctx.fillStyle = '#f0e0b8';
   ctx.fillRect(tx + 4, ty + 8, 36, 12);
-  ctx.fillStyle = '#1a1010';
-  font(ctx, 8, 'bold', SANS);
-  ctx.fillText('TINTA', tx + 9, ty + 17);
+  letters(ctx, (c) => {
+    c.fillStyle = '#1c130c';
+    font(c, 9.5, 'bold', SANS);
+    c.fillText('TINTA', tx + 7, ty + 17.5);
+  });
   if (state.flags.tinOpen) {
     ctx.fillStyle = '#08080c';
     ctx.beginPath();
@@ -672,8 +704,8 @@ export function drawApron(ctx, state) {
   ctx.moveTo(852, 160); ctx.lineTo(884, 156); ctx.lineTo(900, 290); ctx.lineTo(846, 300);
   ctx.fill();
   const g = ctx.createLinearGradient(840, 150, 900, 290);
-  g.addColorStop(0, '#5a4a36');
-  g.addColorStop(1, '#2c2418');
+  g.addColorStop(0, '#9a8258');
+  g.addColorStop(1, '#5c4a2c');
   ctx.fillStyle = g;
   ctx.beginPath();
   ctx.moveTo(856, 152); ctx.lineTo(876, 150); ctx.lineTo(894, 284); ctx.lineTo(842, 292);

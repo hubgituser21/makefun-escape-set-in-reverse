@@ -165,7 +165,7 @@ function drawProof(ctx, word) {
   ctx.fillStyle = '#1a1410';
   font(ctx, 8, 'bold', SERIF);
   ctx.textAlign = 'center';
-  ctx.fillText('SUARA SINAR', 0, -22);
+  ctx.fillText('SUARA SINAR', 0, -22, 46);
   ctx.fillRect(-22, -19, 44, 1);
   ctx.fillStyle = '#b22a20';
   font(ctx, 13, 'bold', TYPE);

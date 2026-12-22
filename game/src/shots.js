@@ -55,7 +55,7 @@ export const SHOTS = {
     state.elapsed = DEADLINE_SECONDS - 526;
     state.lastProgress = state.elapsed - 8;
     speak(state, DARMO_REACTIONS['read:mirror']);
-    say(state, 'In the glass the backwards line turns round: SAFE, then four numbers spelled out. The paper safe has a keypad.');
+    say(state, 'In the glass the line turns round: SAFE, then four numbers. The paper safe has a keypad.');
   },
   keypad(state) {
     toMirror(state);

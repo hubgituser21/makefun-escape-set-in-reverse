@@ -9,6 +9,7 @@ import { hasItem } from './inventory.js';
 import { drawItemIcon } from './item-icons.js';
 import { sfx } from './audio.js';
 import { thump } from './feedback-fx.js';
+import { INK, RED, GREEN } from './inks.js';
 
 const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 /** The dial sits on the left half, so the door itself stays in view on the right. */
@@ -74,21 +75,12 @@ export const dialView = {
   },
   draw(ctx, state) {
     const o = state.overlay;
-    // the door it belongs to, picked out in the room on the right
-    ctx.save();
-    ctx.strokeStyle = `rgba(255,214,120,${0.6 + 0.3 * Math.sin(state.stamp * 4)})`;
-    ctx.lineWidth = 3;
-    ctx.shadowColor = 'rgba(255,200,90,0.9)';
-    ctx.shadowBlur = 16;
-    roundRect(ctx, 714, 100, 104, 278, 8);
-    ctx.stroke();
-    ctx.restore();
     drawCard(ctx, 'THE DOOR · LETTER DIAL', 'Lock 3 of 3 — ← → pick a ring, ↑ ↓ turn it, Enter tries.', DC);
     // the proof, as a strip of newsprint
     const py = DC.y + 78;
     const pw = DC.w - 48;
     if (hasItem(state, 'proof')) {
-      ctx.fillStyle = '#f3ead2';
+      ctx.fillStyle = '#fff6dc';
       ctx.fillRect(X0, py, pw, 92);
       ctx.fillStyle = 'rgba(120,90,40,0.15)';
       for (let i = 0; i < 6; i++) ctx.fillRect(X0 + 12, py + 56 + i * 5, 130, 2);
@@ -105,14 +97,14 @@ export const dialView = {
       ctx.fillText('— and the door, like every line of type, is set backwards.', X0 + pw / 2, py + 84);
       ctx.textAlign = 'left';
     } else {
-      ctx.fillStyle = '#2a2018';
+      ctx.fillStyle = '#c9b688';
       ctx.fillRect(X0, py, pw, 92);
-      ctx.fillStyle = '#b9a580';
+      ctx.fillStyle = INK;
       font(ctx, 15, 'italic', SERIF);
       drawWrapped(ctx, 'No proof yet. The word for this door is set in the forme on the press bed.', X0 + 14, py + 36, pw - 28, 20);
     }
     if (o.result === 'forward' || (state.tries['dial-forward'] ?? 0) > 0) {
-      ctx.fillStyle = '#ffcf6a';
+      ctx.fillStyle = RED;
       fitText(ctx, 'Right letters, wrong way. The type is set backwards — so is the way out.', X0, py + 116, pw, 15, 'bold', SANS);
     }
     // the rings
@@ -142,8 +134,8 @@ export const dialView = {
       ctx.fillText(letter, r.x + r.w / 2, r.y + r.h / 2 + 17);
       ctx.textAlign = 'left';
       if (o.sel === i) {
-        ctx.strokeStyle = '#ffcf6a';
-        ctx.lineWidth = 4;
+        ctx.strokeStyle = RED;
+        ctx.lineWidth = 5;
         roundRect(ctx, r.x - 3, r.y - 3, r.w + 6, r.h + 6, 10);
         ctx.stroke();
       }
@@ -153,7 +145,7 @@ export const dialView = {
     ctx.restore();
     const ok = o.result === 'open';
     drawButton(ctx, ok ? 'THE BOLT DRAWS BACK' : 'TRY THE HANDLE  ⏎', TRY.x, TRY.y, TRY.w, TRY.h, {
-      fill: ok ? '#2c5a2c' : '#5a2c1a',
+      fill: ok ? GREEN : RED,
       size: 18,
     });
   },

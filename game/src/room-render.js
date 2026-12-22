@@ -4,12 +4,16 @@
 
 import { ROOM } from './layout.js';
 import { mulberry32 } from './seed.js';
-import { font, SERIF, SANS, TYPE } from './text.js';
+import { font, SERIF, SANS, TYPE, letters, collectLetters } from './text.js';
 
 export const BACK = { x0: 96, x1: 820, y0: 0, y1: 372 };
 export const FLOOR_Y = 372;
 
+/** Painted larger than it is shown, so the camera can lean in without blur. */
+const PLATE_SCALE = 1.9;
+
 let cache = null;
+let staticLettering = [];
 
 function plaster(ctx, rand, x, y, w, h, base, speck) {
   ctx.fillStyle = base;
@@ -21,6 +25,32 @@ function plaster(ctx, rand, x, y, w, h, base, speck) {
     ctx.fillRect(x + rand() * w, y + rand() * h, s, s);
   }
   ctx.globalAlpha = 1;
+}
+
+/** Engraver's strokes along the grain of a plank: long, slightly bowed, broken lines. */
+function grain(ctx, rand, x, y, w, h, count, upright = false) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x, y, w, h);
+  ctx.clip();
+  ctx.lineWidth = 0.9;
+  for (let i = 0; i < count; i++) {
+    ctx.strokeStyle = `rgba(16,8,3,${0.35 + rand() * 0.4})`;
+    const along = (upright ? h : w) * (0.15 + rand() * 0.45);
+    const a = rand() * ((upright ? h : w) - along * 0.6);
+    const b = rand() * (upright ? w : h);
+    const bow = (rand() - 0.5) * 4;
+    ctx.beginPath();
+    if (upright) {
+      ctx.moveTo(x + b, y + a);
+      ctx.quadraticCurveTo(x + b + bow, y + a + along / 2, x + b, y + a + along);
+    } else {
+      ctx.moveTo(x + a, y + b);
+      ctx.quadraticCurveTo(x + a + along / 2, y + b + bow, x + a + along, y + b);
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
 }
 
 function drawWalls(ctx, rand) {
@@ -35,7 +65,10 @@ function drawWalls(ctx, rand) {
   ctx.fillStyle = '#4a1c18';
   ctx.fillRect(BACK.x0, 286, BACK.x1 - BACK.x0, 86);
   ctx.fillStyle = '#5e2620';
-  for (let x = BACK.x0 + 6; x < BACK.x1; x += 58) ctx.fillRect(x, 294, 50, 70);
+  for (let x = BACK.x0 + 6; x < BACK.x1; x += 58) {
+    ctx.fillRect(x, 294, 50, 70);
+    grain(ctx, rand, x + 3, 297, 44, 64, 9, true);
+  }
   ctx.fillStyle = '#b08a44';
   ctx.fillRect(BACK.x0, 282, BACK.x1 - BACK.x0, 6);
 
@@ -66,7 +99,7 @@ function drawWalls(ctx, rand) {
 }
 
 function drawFloor(ctx, rand) {
-  ctx.fillStyle = '#3a2615';
+  ctx.fillStyle = '#5a3a20';
   ctx.beginPath();
   ctx.moveTo(0, 526); ctx.lineTo(0, 470); ctx.lineTo(BACK.x0, FLOOR_Y); ctx.lineTo(BACK.x1, FLOOR_Y); ctx.lineTo(916, 470); ctx.lineTo(916, 526);
   ctx.fill();
@@ -104,6 +137,20 @@ function drawFloor(ctx, rand) {
       ctx.lineTo(x + 20 + rand() * 30, y);
       ctx.stroke();
     }
+  }
+  // the boards' own figure
+  for (let i = 0; i < 60; i++) {
+    const xb = 40 + rand() * 836;
+    const y0 = 378 + rand() * 120;
+    const k = (y0 - vy) / (526 - vy);
+    const y1 = Math.min(526, y0 + 14 + rand() * 40);
+    const k1 = (y1 - vy) / (526 - vy);
+    ctx.strokeStyle = 'rgba(12,6,2,0.55)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(vx + (xb - vx) * k, y0);
+    ctx.lineTo(vx + (xb - vx) * k1, y1);
+    ctx.stroke();
   }
   // ink stains on the floor
   for (let i = 0; i < 14; i++) {
@@ -159,7 +206,7 @@ function drawWindow(ctx) {
 
 function drawPoster(ctx) {
   ctx.save();
-  ctx.translate(622, 26);
+  ctx.translate(630, 26);
   ctx.rotate(0.02);
   ctx.fillStyle = 'rgba(0,0,0,0.4)';
   ctx.fillRect(4, 5, 86, 116);
@@ -167,15 +214,21 @@ function drawPoster(ctx) {
   ctx.fillRect(0, 0, 86, 116);
   ctx.fillStyle = '#9c2a20';
   ctx.fillRect(0, 0, 86, 24);
-  ctx.fillStyle = '#f3e6c8';
-  font(ctx, 12, 'bold', SERIF);
-  ctx.textAlign = 'center';
-  ctx.fillText('SINAR', 43, 11);
-  ctx.fillText('TIMBAL', 43, 22);
-  ctx.fillStyle = '#2a1c12';
-  font(ctx, 9, 'bold', SANS);
-  ctx.fillText('SURAT KABAR', 43, 38);
-  ctx.fillText('SEMARANG', 43, 49);
+  letters(ctx, (c) => {
+    c.textAlign = 'center';
+    c.fillStyle = '#ffe9c4';
+    font(c, 12.5, 'bold', SERIF);
+    c.fillText('SINAR', 43, 11);
+    c.fillText('TIMBAL', 43, 22);
+    c.fillStyle = '#1c130c';
+    font(c, 9.5, 'bold', SANS);
+    c.fillText('SURAT KABAR', 43, 38);
+    c.fillText('SEMARANG', 43, 49);
+    font(c, 8.5, 'italic', SERIF);
+    c.fillText('the truth,', 43, 101);
+    font(c, 8, 'italic', SERIF);
+    c.fillText('the right way round', 43, 111, 80);
+  });
   // a sun of lead rays
   ctx.strokeStyle = '#9c2a20';
   ctx.lineWidth = 2;
@@ -190,11 +243,6 @@ function drawPoster(ctx) {
   ctx.beginPath();
   ctx.arc(43, 74, 7, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = '#2a1c12';
-  font(ctx, 8, 'italic', SERIF);
-  ctx.fillText('the truth,', 43, 100);
-  ctx.fillText('the right way round', 43, 110);
-  ctx.textAlign = 'left';
   ctx.restore();
 }
 
@@ -255,13 +303,18 @@ function drawCabinet(ctx, rand) {
     ctx.strokeStyle = '#2a190c';
     ctx.lineWidth = 2;
     ctx.strokeRect(x + 6, y, w - 12, 24);
+    grain(ctx, rand, x + 9, y + 2, w - 18, 20, 7);
     ctx.fillStyle = '#b89650';
     ctx.fillRect(x + w / 2 - 14, y + 9, 28, 6);
+    if (i > 3) continue; // the safe stands in front of the last two labels
     ctx.fillStyle = '#e8d8b0';
     ctx.fillRect(x + 18, y + 7, 26, 10);
-    ctx.fillStyle = '#3a2a1a';
-    font(ctx, 8, 'bold', TYPE);
-    ctx.fillText(['A–F', 'G–L', 'M–R', 'HEAD', 'S–Z', '0–9'][i], x + 20, y + 15);
+    if (i === 3) continue; // the HEAD drawer moves, so props.js letters it
+    letters(ctx, (c) => {
+      c.fillStyle = '#1c130c';
+      font(c, 9, 'bold', TYPE);
+      c.fillText(['A–F', 'G–L', 'M–R', 'HEAD', 'S–Z', '0–9'][i], x + 22, y + 15);
+    });
   }
   ctx.fillStyle = '#3a2412';
   ctx.fillRect(x - 4, 368, w + 8, 6);
@@ -324,7 +377,7 @@ function drawStool(ctx) {
   ctx.beginPath();
   ctx.ellipse(214, 502, 44, 8, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = '#4a2e18';
+  ctx.strokeStyle = '#a06a38';
   ctx.lineWidth = 6;
   ctx.beginPath();
   ctx.moveTo(186, 446); ctx.lineTo(176, 502);
@@ -335,11 +388,11 @@ function drawStool(ctx) {
   ctx.beginPath();
   ctx.moveTo(182, 478); ctx.lineTo(246, 478);
   ctx.stroke();
-  ctx.fillStyle = '#7a5030';
+  ctx.fillStyle = '#d09050';
   ctx.beginPath();
   ctx.ellipse(214, 446, 40, 9, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = '#5a3a20';
+  ctx.fillStyle = '#8a5a30';
   ctx.fillRect(174, 446, 80, 6);
   // the peci
   ctx.fillStyle = '#26232a';
@@ -371,12 +424,14 @@ function drawPaperStack(ctx, rand) {
 }
 
 function drawBasket(ctx) {
+  ctx.save();
+  ctx.translate(418, 50);
   const x = 262;
   ctx.fillStyle = 'rgba(0,0,0,0.45)';
   ctx.beginPath();
   ctx.ellipse(x + 24, 446, 30, 7, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = '#5b4a30';
+  ctx.fillStyle = '#a08050';
   ctx.beginPath();
   ctx.moveTo(x, 396); ctx.lineTo(x + 48, 396); ctx.lineTo(x + 42, 446); ctx.lineTo(x + 6, 446);
   ctx.fill();
@@ -398,6 +453,7 @@ function drawBasket(ctx) {
   ctx.beginPath();
   ctx.moveTo(x + 20, 386); ctx.lineTo(x + 34, 392);
   ctx.stroke();
+  ctx.restore();
 }
 
 function drawBench(ctx) {
@@ -406,18 +462,18 @@ function drawBench(ctx) {
   ctx.beginPath();
   ctx.ellipse(838, 520, 100, 10, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = '#4a2e18';
+  ctx.fillStyle = '#8a5a30';
   ctx.fillRect(756, 430, 12, 96);
   ctx.fillRect(896, 430, 12, 96);
   const top = ctx.createLinearGradient(0, 404, 0, 432);
-  top.addColorStop(0, '#8a5a32');
-  top.addColorStop(1, '#5a3a1e');
+  top.addColorStop(0, '#e0a060');
+  top.addColorStop(1, '#a86c38');
   ctx.fillStyle = top;
   ctx.beginPath();
   ctx.moveTo(742, 412); ctx.lineTo(916, 404); ctx.lineTo(916, 432); ctx.lineTo(742, 436);
   ctx.fill();
-  ctx.fillStyle = '#3a2412';
-  ctx.fillRect(742, 434, 174, 6);
+  ctx.fillStyle = '#6a4222';
+  ctx.fillRect(742, 434, 174, 12);
   ctx.fillStyle = 'rgba(5,5,10,0.6)';
   ctx.beginPath();
   ctx.ellipse(800, 420, 16, 4, 0, 0, Math.PI * 2);
@@ -457,9 +513,11 @@ function drawSpeakingTube(ctx) {
   ctx.fill();
   ctx.fillStyle = '#e8d8b0';
   ctx.fillRect(28, 232, 46, 16);
-  ctx.fillStyle = '#2a1c12';
-  font(ctx, 9, 'bold', SANS);
-  ctx.fillText('MANDOR', 33, 244);
+  letters(ctx, (c) => {
+    c.fillStyle = '#1c130c';
+    font(c, 9.5, 'bold', SANS);
+    c.fillText('MANDOR', 32, 243.5);
+  });
 }
 
 function drawDoorFrame(ctx) {
@@ -471,19 +529,26 @@ function drawDoorFrame(ctx) {
   ctx.fillRect(722, 112, 88, 260);
   ctx.fillStyle = '#e0d0a8';
   ctx.fillRect(738, 86, 58, 14);
-  ctx.fillStyle = '#2a1c12';
-  font(ctx, 9, 'bold', SANS);
-  ctx.textAlign = 'center';
-  ctx.fillText('KELUAR · EXIT', 767, 96);
-  ctx.textAlign = 'left';
+  letters(ctx, (c) => {
+    c.fillStyle = '#1c130c';
+    font(c, 8, 'bold', SANS);
+    c.textAlign = 'center';
+    c.fillText('KELUAR · EXIT', 767, 96);
+  });
 }
 
 export function paintStaticRoom() {
   const canvas = document.createElement('canvas');
-  canvas.width = ROOM.w;
-  canvas.height = ROOM.h;
+  canvas.width = Math.round(ROOM.w * PLATE_SCALE);
+  canvas.height = Math.round(ROOM.h * PLATE_SCALE);
   const ctx = canvas.getContext('2d');
+  ctx.scale(PLATE_SCALE, PLATE_SCALE);
   const rand = mulberry32(1958);
+  staticLettering = collectLetters(ctx, () => paintAll(ctx, rand));
+  return canvas;
+}
+
+function paintAll(ctx, rand) {
   drawWalls(ctx, rand);
   drawFloor(ctx, rand);
   drawWindow(ctx);
@@ -498,10 +563,14 @@ export function paintStaticRoom() {
   drawBench(ctx);
   drawApronHook(ctx);
   drawSpeakingTube(ctx);
-  return canvas;
 }
 
 export function staticRoom() {
   if (!cache) cache = paintStaticRoom();
   return cache;
+}
+
+/** The signs, labels and poster lines of the still room, to be inked after printing. */
+export function staticLetters() {
+  return staticLettering;
 }

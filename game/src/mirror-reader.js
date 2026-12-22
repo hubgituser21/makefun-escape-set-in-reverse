@@ -3,6 +3,7 @@
 
 import { CARD } from './layout.js';
 import { font, roundRect, SANS, TYPE, SERIF, drawMirroredText } from './text.js';
+import { INK, FADED, RED } from './inks.js';
 import { drawCard } from './overlays.js';
 import { hasItem } from './inventory.js';
 import { solve, say } from './state.js';
@@ -40,34 +41,34 @@ export const mirrorView = {
     ctx.fillStyle = '#141518';
     font(ctx, 36, 'bold', TYPE);
     drawMirroredText(ctx, line, sx + (CARD.w - 60) / 2, sy + 56);
-    ctx.fillStyle = '#b9a580';
+    ctx.fillStyle = FADED;
     font(ctx, 14, 'bold', SANS);
     ctx.fillText('AS IT HANGS: BACKWARDS, LIKE ALL TYPE', sx, sy + 108);
     // the mirror
     const mx = CARD.x + CARD.w / 2;
     const my = CARD.y + 330;
     const held = hasItem(state, 'mirror') || state.flags.mirrorRead;
-    ctx.fillStyle = '#c9a14a';
+    ctx.fillStyle = '#7a5216';
     ctx.beginPath();
     ctx.ellipse(mx, my, 380, 100, 0, 0, Math.PI * 2);
     ctx.fill();
     const glass = ctx.createLinearGradient(mx, my - 90, mx, my + 90);
-    glass.addColorStop(0, held ? '#e6f4ff' : '#4a5a66');
-    glass.addColorStop(1, held ? '#6d8ea6' : '#1a242c');
+    glass.addColorStop(0, held ? '#fff8dc' : '#4a5a66');
+    glass.addColorStop(1, held ? '#d9b46a' : '#1a242c');
     ctx.fillStyle = glass;
     ctx.beginPath();
     ctx.ellipse(mx, my, 366, 88, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.textAlign = 'center';
     if (held) {
-      ctx.fillStyle = '#10202c';
+      ctx.fillStyle = INK;
       font(ctx, 34, 'bold', TYPE);
       ctx.fillText(line, mx, my - 14);
       const words = state.puzzle.code.map((d) => DIGIT_WORDS[d]).join(' · ');
-      ctx.fillStyle = '#2a3a46';
+      ctx.fillStyle = FADED;
       font(ctx, 14, 'bold', SANS);
       ctx.fillText(words, mx, my + 12);
-      ctx.fillStyle = '#8a1a12';
+      ctx.fillStyle = RED;
       font(ctx, 34, 'bold', TYPE);
       ctx.fillText(`MIRROR READS: ${codeString(state)}`, mx, my + 52);
     } else {

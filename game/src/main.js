@@ -12,6 +12,8 @@ import { speak } from './foreman.js';
 import { sfx } from './audio.js';
 import { updateFx } from './feedback-fx.js';
 import { HOTSPOTS } from './hotspots.js';
+import { ROOM, slotRect } from './layout.js';
+import { updateCamera } from './camera.js';
 
 const params = new URLSearchParams(location.search);
 const shot = params.get('shot');
@@ -37,6 +39,7 @@ function update(dt) {
   state.stamp += dt;
   if (state.frozen) return;
   updateFx(state, dt);
+  updateCamera(state, dt);
   if (!state.ended && !document.hidden) state.elapsed += dt;
   const a = state.anim;
   const t = state.animTargets;
@@ -95,5 +98,6 @@ window.__game = {
     drawFrame(ctx, state);
   },
   hotspots: HOTSPOTS,
+  layout: { room: ROOM, slot: slotRect },
   ready: true,
 };

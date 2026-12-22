@@ -2,6 +2,7 @@
 // (every distinct action is one memory) and his lines react to it — and quietly point the way.
 
 import { font, SERIF, SANS, roundRect, drawWrapped, fitText } from './text.js';
+import { INK, FADED, RED } from './inks.js';
 
 /** One line per remembered action that he has an opinion about. */
 export const DARMO_REACTIONS = {
@@ -41,6 +42,7 @@ export const DARMO_REACTIONS = {
 /** How he puts each memory into words, for the "remembers" list. */
 const MEMORY_WORDS = {
   'look:stick': 'stared at my backwards line',
+  'look:forme': 'studied the forme on my press',
   'look:clock': 'watched the clock',
   'look:poster': 'read the owner’s poster',
   'look:window': 'tried the window bars',
@@ -202,44 +204,41 @@ export function drawDarmoPortrait(ctx, x, y, w, h, talking) {
 
 /** The foreman's box in the status panel: portrait, memory count and his latest line. */
 export function drawDarmoBox(ctx, state, x, y, w, h) {
-  ctx.fillStyle = 'rgba(20,14,10,0.92)';
-  roundRect(ctx, x, y, w, h, 10);
-  ctx.fill();
-  ctx.strokeStyle = '#5a4428';
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
+  ctx.fillStyle = INK;
+  ctx.fillRect(x, y, w, 2);
   const talking = state.elapsed - state.darmo.at < 2.5 && Math.floor(state.stamp * 8) % 2 === 0;
-  drawDarmoPortrait(ctx, x + 10, y + 10, 78, 88, talking);
-  ctx.fillStyle = '#f1d38a';
-  font(ctx, 19, 'bold', SERIF);
-  ctx.fillText('PAK DARMO', x + 100, y + 30);
-  font(ctx, 12, 'bold', SANS);
-  ctx.fillStyle = '#b9a580';
-  ctx.fillText('FOREMAN · ON THE SPEAKING TUBE', x + 100, y + 48);
-  ctx.fillStyle = '#c8372d';
-  roundRect(ctx, x + 100, y + 60, w - 112, 32, 6);
-  ctx.fill();
+  drawDarmoPortrait(ctx, x, y + 9, 74, 84, talking);
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(x + 1, y + 10, 72, 82);
+  ctx.fillStyle = INK;
+  font(ctx, 20, 'bold', SERIF);
+  ctx.fillText('PAK', x + 82, y + 26);
+  ctx.fillText('DARMO', x + 82, y + 46);
+  font(ctx, 12, 'italic', SERIF);
+  ctx.fillStyle = FADED;
+  ctx.fillText('foreman, on the', x + 82, y + 64);
+  ctx.fillText('speaking tube', x + 82, y + 78);
+  ctx.fillStyle = RED;
+  ctx.fillRect(x, y + 99, w, 36);
   ctx.fillStyle = '#fff3dc';
-  font(ctx, 13, 'bold', SANS);
-  ctx.fillText(`REMEMBERS ${state.memory.length} THINGS`, x + 110, y + 74);
-  font(ctx, 11, 'bold', SANS);
-  ctx.fillText('YOU DID TONIGHT', x + 110, y + 87);
-  // what he says: at most three lines, with room to breathe
-  ctx.fillStyle = '#efe2c4';
-  font(ctx, 15, 'normal', SERIF);
-  drawWrapped(ctx, `“${state.darmo.line}”`, x + 14, y + 124, w - 28, 19, 3);
-  // the last two things he remembers you doing, in a ruled box at the foot
+  fitText(ctx, `REMEMBERS ${state.memory.length} THINGS`, x + 8, y + 115, w - 16, 15, 'bold', SANS);
+  fitText(ctx, 'YOU DID TONIGHT', x + 8, y + 129, w - 16, 12, 'bold', SANS);
+  // what he says
+  ctx.fillStyle = INK;
+  font(ctx, 14.5, 'normal', SERIF);
+  drawWrapped(ctx, `“${state.darmo.line}”`, x, y + 153, w, 16.5, state.memory.length ? 5 : 8);
+  // the last things he remembers you doing, at the foot of the column
   const recent = state.memory.slice(-2).reverse();
   if (recent.length === 0) return;
-  const top = y + h - 62;
-  ctx.fillStyle = 'rgba(200,55,45,0.12)';
-  roundRect(ctx, x + 8, top, w - 16, 54, 6);
-  ctx.fill();
-  ctx.fillStyle = '#e0574a';
-  font(ctx, 11, 'bold', SANS);
-  ctx.fillText('HE REMEMBERS YOU…', x + 16, top + 15);
-  ctx.fillStyle = '#e2c79a';
-  recent.forEach((k, i) => fitText(ctx, `· ${memoryWords(k)}`, x + 16, top + 32 + i * 16, w - 32, 13, 'italic', SERIF));
+  const top = y + h - 48;
+  ctx.fillStyle = 'rgba(25,21,16,0.35)';
+  ctx.fillRect(x, top, w, 1);
+  ctx.fillStyle = RED;
+  font(ctx, 12, 'bold', SANS);
+  ctx.fillText('HE REMEMBERS YOU…', x, top + 14);
+  ctx.fillStyle = INK;
+  recent.forEach((k, i) => fitText(ctx, `· ${memoryWords(k)}`, x, top + 30 + i * 16, w, 13.5, 'italic', SERIF));
 }
 
 export const DARMO_LINE_COUNT = Object.keys(DARMO_REACTIONS).length;

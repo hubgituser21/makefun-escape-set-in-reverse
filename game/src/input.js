@@ -1,7 +1,7 @@
 // Mouse and keyboard. Mouse: hotspots in the room, inventory slots, next-move rows, close-ups.
 // Keys: 1–6 hold an item, H hint, J journal, L labels, M sound, A/B next move, Esc close/let go.
 
-import { ROOM, inside, toRoom, slotRect, SLOT_COUNT, SCREEN_W, SCREEN_H } from './layout.js';
+import { ROOM_RECT, inside, toRoom, slotRect, SLOT_COUNT, SCREEN_W, SCREEN_H } from './layout.js';
 import { hotspotAt, activateHotspot } from './hotspots.js';
 import { overlayClick, overlayKey, openOverlay } from './overlays.js';
 import { selectSlot, combine, heldItem } from './inventory.js';
@@ -45,7 +45,7 @@ export function clickAt(state, x, y) {
       return;
     }
   }
-  if (!inside(ROOM, x, y)) return;
+  if (!inside(ROOM_RECT, x, y)) return;
   const p = toRoom(x, y);
   if (state.overlay) {
     overlayClick(state, p.x, p.y);
@@ -82,7 +82,7 @@ export function attachInput(canvas, getState) {
     const { x, y } = canvasPoint(canvas, e);
     let pointer = false;
     state.hover = null;
-    if (!state.overlay && inside(ROOM, x, y)) {
+    if (!state.overlay && inside(ROOM_RECT, x, y)) {
       const p = toRoom(x, y);
       const h = hotspotAt(state, p.x, p.y);
       if (h) {

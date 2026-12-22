@@ -1,7 +1,7 @@
 // Feel: every click answers at once. A ring where you clicked, items that fly into their slot,
 // a "SOLVED" stamp that floats up, and a thump that shakes the room when the press comes down.
 
-import { ROOM, slotRect } from './layout.js';
+import { ROOM_RECT, slotRect } from './layout.js';
 import { font, SANS, roundRect } from './text.js';
 import { drawItemIcon } from './item-icons.js';
 
@@ -13,13 +13,13 @@ export function addRing(state, x, y, color = 'rgba(255,214,120,') {
 
 /** An item flies from the last click to its inventory slot. Screen coordinates. */
 export function addFly(state, item, slotIndex) {
-  const from = state.lastClick ?? { x: ROOM.x + ROOM.w / 2, y: ROOM.y + ROOM.h / 2 };
+  const from = state.lastClick ?? { x: ROOM_RECT.x + ROOM_RECT.w / 2, y: ROOM_RECT.y + ROOM_RECT.h / 2 };
   const r = slotRect(slotIndex);
   state.fx.push({ kind: 'fly', item, x0: from.x, y0: from.y, x1: r.x + r.w / 2, y1: r.y + r.h / 2, t: 0 });
 }
 
 export function addStamp(state, text) {
-  const from = state.lastClick ?? { x: ROOM.x + ROOM.w / 2, y: ROOM.y + 200 };
+  const from = state.lastClick ?? { x: ROOM_RECT.x + ROOM_RECT.w / 2, y: ROOM_RECT.y + 200 };
   state.fx.push({ kind: 'stamp', text, x: from.x, y: from.y, t: 0 });
 }
 

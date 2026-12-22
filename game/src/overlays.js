@@ -2,7 +2,8 @@
 // This module opens and closes them and routes drawing, clicks and keys to the one that is open.
 
 import { CARD } from './layout.js';
-import { font, roundRect, SERIF, SANS } from './text.js';
+import { font, fitText, roundRect, SERIF, SANS } from './text.js';
+import { INK, FADED } from './inks.js';
 import { sfx } from './audio.js';
 import * as keypad from './locks-keypad.js';
 import * as mirror from './mirror-reader.js';
@@ -46,35 +47,30 @@ function cardOf(kind) {
 }
 const closeRect = (card) => ({ x: card.x + card.w - 46, y: card.y + 10, w: 36, h: 36 });
 
-/** The shared card every close-up sits on: a dark printed sheet with a title strip and a close button. */
+/** The shared card every close-up sits on: a sheet of newsprint with a headline and a close button. */
 export function drawCard(ctx, title, subtitle, card = CARD, closable = true) {
-  ctx.fillStyle = card !== CARD ? 'rgba(6,4,2,0.06)' : closable ? 'rgba(6,4,2,0.5)' : 'rgba(6,4,2,0.2)';
-  ctx.fillRect(0, 0, 916, 526);
+  if (card === CARD) {
+    ctx.fillStyle = 'rgba(8,6,4,0.55)';
+    ctx.fillRect(0, 0, 916, 526);
+  }
   const CLOSE = closeRect(card);
-  ctx.save();
-  ctx.shadowColor = 'rgba(0,0,0,0.8)';
-  ctx.shadowBlur = 24;
-  ctx.fillStyle = closable ? '#1e1610' : 'rgba(30,22,16,0.94)';
-  roundRect(ctx, card.x, card.y, card.w, card.h, 14);
-  ctx.fill();
-  ctx.restore();
-  ctx.strokeStyle = '#8a6a3a';
-  ctx.lineWidth = 2;
-  roundRect(ctx, card.x, card.y, card.w, card.h, 14);
-  ctx.stroke();
-  ctx.fillStyle = '#f1d38a';
-  font(ctx, 26, 'bold', SERIF);
-  ctx.fillText(title, card.x + 24, card.y + 40);
+  ctx.fillStyle = 'rgba(5,6,8,0.6)';
+  ctx.fillRect(card.x + 6, card.y + 7, card.w, card.h);
+  ctx.fillStyle = '#e2d2a8';
+  ctx.fillRect(card.x, card.y, card.w, card.h);
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(card.x + 6, card.y + 6, card.w - 12, card.h - 12);
+  ctx.fillStyle = INK;
+  fitText(ctx, title, card.x + 22, card.y + 41, card.w - (closable ? 82 : 44), 28, 'bold', SERIF);
   if (subtitle) {
-    ctx.fillStyle = '#b9a580';
-    font(ctx, 14, 'normal', SANS);
-    ctx.fillText(subtitle, card.x + 24, card.y + 62);
+    ctx.fillStyle = FADED;
+    fitText(ctx, subtitle, card.x + 22, card.y + 62, card.w - 44, 15, 'italic', SERIF);
   }
   if (!closable) return;
-  ctx.fillStyle = '#3a2a1a';
-  roundRect(ctx, CLOSE.x, CLOSE.y, CLOSE.w, CLOSE.h, 8);
-  ctx.fill();
-  ctx.strokeStyle = '#f1d38a';
+  ctx.fillStyle = INK;
+  ctx.fillRect(CLOSE.x, CLOSE.y, CLOSE.w, CLOSE.h);
+  ctx.strokeStyle = '#f6e6be';
   ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.moveTo(CLOSE.x + 11, CLOSE.y + 11); ctx.lineTo(CLOSE.x + 25, CLOSE.y + 25);
@@ -117,13 +113,13 @@ export function overlayKey(state, key) {
 
 /** A labelled button used by the close-ups; returns its rect for hit-testing. */
 export function drawButton(ctx, label, x, y, w, h, opts = {}) {
-  ctx.fillStyle = opts.fill ?? '#3a2a1a';
-  roundRect(ctx, x, y, w, h, 8);
+  ctx.fillStyle = opts.fill ?? INK;
+  roundRect(ctx, x, y, w, h, 3);
   ctx.fill();
-  ctx.strokeStyle = opts.stroke ?? '#c9a14a';
+  ctx.strokeStyle = opts.stroke ?? INK;
   ctx.lineWidth = 2;
   ctx.stroke();
-  ctx.fillStyle = opts.color ?? '#f1d38a';
+  ctx.fillStyle = opts.color ?? '#f6e6be';
   font(ctx, opts.size ?? 18, 'bold', SANS);
   ctx.textAlign = 'center';
   ctx.fillText(label, x + w / 2, y + h / 2 + (opts.size ?? 18) * 0.35);

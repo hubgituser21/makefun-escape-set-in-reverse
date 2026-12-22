@@ -3,19 +3,20 @@
 
 import { CARD } from './layout.js';
 import { font, roundRect, SANS, TYPE, SERIF, drawMirroredText, drawWrapped } from './text.js';
+import { INK, FADED, RED, GREEN } from './inks.js';
 import { drawCard } from './overlays.js';
 import { proofHeadline } from './clues.js';
 import { heldItem, hasItem } from './inventory.js';
 import { HOTSPOTS } from './hotspots.js';
 
 function check(ctx, done, label, x, y) {
-  ctx.fillStyle = done ? '#2c5a2c' : '#4a2018';
+  ctx.fillStyle = done ? GREEN : FADED;
   roundRect(ctx, x, y - 20, 28, 28, 6);
   ctx.fill();
   ctx.fillStyle = '#fff3d8';
   font(ctx, 20, 'bold', SANS);
   ctx.fillText(done ? '✓' : '·', x + 7, y + 1);
-  ctx.fillStyle = done ? '#bfe8b0' : '#efe2c4';
+  ctx.fillStyle = done ? GREEN : INK;
   font(ctx, 18, 'bold', SANS);
   ctx.fillText(label, x + 40, y);
 }
@@ -63,19 +64,19 @@ export const pressView = {
     }
     // what the press still needs
     const rx = CARD.x + 530;
-    ctx.fillStyle = '#f1d38a';
+    ctx.fillStyle = INK;
     font(ctx, 18, 'bold', SERIF);
     ctx.fillText('A PROOF NEEDS:', rx, CARD.y + 116);
     check(ctx, f.sortSet, `The missing sort “${state.puzzle.sortLetter}”`, rx, CARD.y + 160);
     check(ctx, f.formeInked, 'Ink on the forme', rx, CARD.y + 204);
     check(ctx, f.paperLoaded || f.proofPulled, 'Paper on the tympan', rx, CARD.y + 248);
     check(ctx, f.proofPulled, 'Pull the bar', rx, CARD.y + 292);
-    ctx.fillStyle = '#b9a580';
+    ctx.fillStyle = FADED;
     font(ctx, 15, 'normal', SERIF);
     drawWrapped(ctx, `Ink left in the tin: ${state.ink}. Hold an item and click the forme to use it; then pull the bar of the press.`, rx, CARD.y + 340, 280, 20);
     const held = heldItem(state);
     if (held) {
-      ctx.fillStyle = '#ffcf6a';
+      ctx.fillStyle = RED;
       font(ctx, 15, 'bold', SANS);
       ctx.fillText('IN HAND — click the forme to use it', rx, CARD.y + 430);
     }
@@ -112,7 +113,7 @@ export const proofView = {
     ctx.fillText(p.dateline, pw / 2, 82);
     ctx.fillRect(20, 90, pw - 40, 1);
     font(ctx, 21, 'bold', SERIF);
-    ctx.fillText(p.headline, pw / 2, 124);
+    ctx.fillText(p.headline, pw / 2, 124, pw - 44);
     ctx.fillStyle = '#b22a20';
     font(ctx, 72, 'bold', TYPE);
     ctx.fillText(p.word, pw / 2, 200);
@@ -129,25 +130,25 @@ export const proofView = {
     ctx.restore();
     // the mirror, if you hold it to the proof
     const rx = CARD.x + 540;
-    ctx.fillStyle = '#f1d38a';
+    ctx.fillStyle = INK;
     font(ctx, 18, 'bold', SERIF);
     ctx.fillText('DOOR WORD, AS PRINTED:', rx, CARD.y + 116);
-    ctx.fillStyle = '#ff7a5a';
+    ctx.fillStyle = RED;
     font(ctx, 44, 'bold', TYPE);
     ctx.fillText(p.word, rx, CARD.y + 168);
-    ctx.fillStyle = '#f1d38a';
+    ctx.fillStyle = INK;
     font(ctx, 18, 'bold', SERIF);
     ctx.fillText('AS THE TYPE SITS:', rx, CARD.y + 224);
     if (state.flags.proofMirrored || state.tries['dial-forward']) {
-      ctx.fillStyle = '#8ab8e0';
+      ctx.fillStyle = '#1f4a63';
       font(ctx, 44, 'bold', TYPE);
       ctx.fillText(state.puzzle.reversed, rx, CARD.y + 276);
     } else {
-      ctx.fillStyle = '#6a7a8a';
+      ctx.fillStyle = FADED;
       font(ctx, 16, 'italic', SERIF);
       drawWrapped(ctx, hasItem(state, 'mirror') ? 'Hold the mirror to the proof (combine them) to see it the way the lead sees it.' : 'Type is cut backwards. The door is a lock of lead letters too…', rx, CARD.y + 256, 270, 20);
     }
-    ctx.fillStyle = '#b9a580';
+    ctx.fillStyle = FADED;
     font(ctx, 15, 'normal', SERIF);
     drawWrapped(ctx, 'The door has a dial of five lettered rings. “The type is set backwards. So is the way out.”', rx, CARD.y + 340, 270, 20);
   },

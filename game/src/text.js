@@ -71,3 +71,34 @@ export function formatClock(seconds) {
   const r = String(s % 60).padStart(2, '0');
   return `${neg ? '-' : ''}${m}:${r}`;
 }
+
+// Lettering painted on things in the room is set aside while the picture is printed, then inked on
+// top, so outlines and halftone never clog small letters.
+let sink = null;
+
+/** Runs `paint` and returns every piece of lettering it asked for, placed relative to `ctx` as it is now. */
+export function collectLetters(ctx, paint) {
+  const base = ctx.getTransform().inverse();
+  sink = { base, list: [] };
+  try {
+    paint();
+    return sink.list;
+  } finally {
+    sink = null;
+  }
+}
+
+/** Draws lettering now, or sets it aside if a picture is being collected. */
+export function letters(ctx, draw) {
+  if (sink) sink.list.push({ at: sink.base.multiply(ctx.getTransform()), draw });
+  else draw(ctx);
+}
+
+export function inkLetters(ctx, list) {
+  for (const { at, draw } of list) {
+    ctx.save();
+    ctx.transform(at.a, at.b, at.c, at.d, at.e, at.f);
+    draw(ctx);
+    ctx.restore();
+  }
+}

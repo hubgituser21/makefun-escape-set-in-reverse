@@ -177,11 +177,18 @@ async function main() {
       }
     }
     if (mode === 'peek') {
-      await open(process.argv[3] ?? '?new&seed=1');
-      const { data } = await s('Page.captureScreenshot', { format: 'jpeg', quality: 85 });
-      const out = process.argv[4] ?? join(tmpdir(), 'sir-peek.jpg');
-      writeFileSync(out, Buffer.from(data, 'base64'));
-      console.log(`peek written to ${out} (${statSync(out).size} bytes)`);
+      // peek <folder> <query> [<query>...]: quick pictures for looking at, one browser session
+      const [folder = tmpdir(), ...queries] = process.argv.slice(3);
+      for (const [i, q] of (queries.length ? queries : ['?new&seed=1']).entries()) {
+        const [query, script] = q.split('::'); // "?query::script" runs the script before the picture
+        await open(query);
+        if (script) console.log('  script ->', await evaluate(script));
+        await sleep(script ? 300 : 0);
+        const { data } = await s('Page.captureScreenshot', { format: 'jpeg', quality: 85 });
+        const out = join(folder, `peek-${i + 1}.jpg`);
+        writeFileSync(out, Buffer.from(data, 'base64'));
+        console.log(`${q} -> ${out} (${statSync(out).size} bytes)`);
+      }
     }
     console.log(errors.length ? `PAGE ERRORS:\n${errors.join('\n')}` : 'no page errors');
   } finally {
@@ -198,10 +205,10 @@ async function main() {
 /** Runs inside the page: plays the whole room through clicks on the real screen coordinates. */
 function playthrough() {
   const g = window.__game;
-  const R = { x: 12, y: 88 };
+  const R = g.layout.room;
   const centre = (id) => {
-    const h = { stick: [452, 76], tin: [794, 395], knife: [852, 405], apron: [870, 220], padlock: [200, 300], safe: [90, 420], forme: [460, 312], lever: [600, 220], door: [766, 240], journal: [890, 395], basket: [286, 410] }[id];
-    return [h[0] + R.x, h[1] + R.y];
+    const h = { stick: [452, 76], tin: [794, 395], knife: [852, 405], apron: [870, 220], padlock: [200, 300], safe: [90, 420], forme: [460, 362], lever: [650, 285], door: [766, 240], journal: [890, 395], basket: [706, 470] }[id];
+    return [h[0] * R.s + R.x, h[1] * R.s + R.y];
   };
   const clickSpot = (id) => g.click(...centre(id));
   const slotOf = (item) => g.state.inv.indexOf(item);
@@ -213,7 +220,7 @@ function playthrough() {
       g.key(String(i + 1));
     }
   };
-  const clickSlot = (item) => g.click(24 + slotOf(item) * 98 + 44, 696);
+  const clickSlot = (item) => ((r) => g.click(r.x + r.w / 2, r.y + r.h / 2))(g.layout.slot(slotOf(item)));
   const log = [];
   const note = (what) => log.push(`${what} | solved=${g.state.solved.join(',')} | inv=${g.state.inv.join(',')} | caption=${g.state.caption.text.slice(0, 70)}`);
   clickSpot('tin'); note('tin bare');

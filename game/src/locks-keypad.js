@@ -7,17 +7,18 @@ import { remember } from './foreman.js';
 import { hasItem } from './inventory.js';
 import { sfx } from './audio.js';
 import { thump } from './feedback-fx.js';
+import { INK, FADED, RED, GREEN } from './inks.js';
 
 /** The keypad sits on the right half, so the safe itself stays in view on the left. */
 const KC = { x: 460, y: 10, w: 446, h: 506 };
 const X0 = KC.x + 24;
-const PAD = { x: X0, y: KC.y + 222, key: 104, kh: 44, gap: 9 };
+const PAD = { x: X0, y: KC.y + 206, key: 104, kh: 42, gap: 8 };
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', 'OK'];
 
 function keyRect(i) {
   const c = i % 3;
   const r = Math.floor(i / 3);
-  return { x: PAD.x + 46 + c * (PAD.key + PAD.gap), y: PAD.y + 74 + r * (PAD.kh + PAD.gap), w: PAD.key, h: PAD.kh };
+  return { x: PAD.x + 46 + c * (PAD.key + PAD.gap), y: PAD.y + 72 + r * (PAD.kh + PAD.gap), w: PAD.key, h: PAD.kh };
 }
 
 function press(state, k) {
@@ -79,15 +80,6 @@ export const keypadView = {
   },
   draw(ctx, state) {
     const o = state.overlay;
-    // the safe it belongs to, picked out in the room on the left
-    ctx.save();
-    ctx.strokeStyle = `rgba(255,214,120,${0.6 + 0.3 * Math.sin(state.stamp * 4)})`;
-    ctx.lineWidth = 3;
-    ctx.shadowColor = 'rgba(255,200,90,0.9)';
-    ctx.shadowBlur = 16;
-    roundRect(ctx, 14, 308, 166, 186, 10);
-    ctx.stroke();
-    ctx.restore();
     drawCard(ctx, 'PAPER SAFE · KEYPAD', 'Lock 2 of 3 — the four digits the mirror gives.', KC);
     drawClueRows(ctx, state, o);
     drawSafeFace(ctx, state, o);
@@ -131,20 +123,20 @@ function drawClueRows(ctx, state, o) {
   const read = hasItem(state, 'mirror') || state.flags.mirrorRead;
   const code = state.puzzle.code;
   const entry = o.result === 'open' ? code.join('') : o.entry ?? '';
-  ctx.fillStyle = '#f1d38a';
+  ctx.fillStyle = INK;
   font(ctx, 15, 'bold', SANS);
-  ctx.fillText('MIRROR READS', X0, KC.y + 112);
-  ctx.fillText('IN THE KEYPAD', X0, KC.y + 166);
-  digitTiles(ctx, X0 + 170, KC.y + 82, read ? code : [], () => ({ bg: '#efe2c4', edge: '#c9a14a', fg: '#8a1a12' }));
-  digitTiles(ctx, X0 + 170, KC.y + 136, [...entry].map(Number), (i, d) => {
-    if (d === undefined) return { bg: '#16110c', edge: '#4a3a26', fg: '#4a3a26' };
+  ctx.fillText('MIRROR READS', X0, KC.y + 106);
+  ctx.fillText('IN THE KEYPAD', X0, KC.y + 158);
+  digitTiles(ctx, X0 + 170, KC.y + 76, read ? code : [], () => ({ bg: '#fff3d0', edge: INK, fg: RED }));
+  digitTiles(ctx, X0 + 170, KC.y + 128, [...entry].map(Number), (i, d) => {
+    if (d === undefined) return { bg: '#c9b688', edge: FADED, fg: FADED };
     if (!read) return { bg: '#2a2018', edge: '#c9a14a', fg: '#ffb24a' };
-    return d === code[i] ? { bg: '#1e3a1e', edge: '#6ad06a', fg: '#9af09a' } : { bg: '#3a1a14', edge: '#e05a4a', fg: '#ff9a8a' };
+    return d === code[i] ? { bg: GREEN, edge: INK, fg: '#eaffdc' } : { bg: '#3a1a14', edge: '#e05a4a', fg: '#ff9a8a' };
   });
-  ctx.fillStyle = o.result === 'wrong' ? '#ff7a6a' : '#a89878';
+  ctx.fillStyle = o.result === 'wrong' ? RED : FADED;
   const note = o.result === 'wrong' ? `${o.wrongEntry} was wrong — the red lamp flared.`
     : o.result === 'open' ? 'Green lamp. The bolts draw back.' : read ? 'Type the numbers the glass shows.' : 'Hold the printer’s mirror to the wall line first.';
-  fitText(ctx, note, X0, KC.y + 206, KC.w - 48, 14, o.result === 'wrong' ? 'bold' : 'normal', SANS);
+  fitText(ctx, note, X0, KC.y + 194, KC.w - 48, 14, o.result === 'wrong' ? 'bold' : 'normal', SANS);
 }
 
 /** The safe door itself, painted steel, rivets, an amber read-out, a lamp, brass keys. */
@@ -185,7 +177,7 @@ function drawSafeFace(ctx, state, o) {
   ctx.textAlign = 'center';
   for (let i = 0; i < 4; i++) {
     ctx.fillStyle = o.result === 'open' ? '#5aff7a' : i < entry.length ? '#ffb24a' : '#3a2a10';
-    const ch = o.result === 'open' ? state.puzzle.code[i] : entry[i] ?? '_';
+    const ch = o.result === 'open' ? state.puzzle.code[i] : entry[i] ?? '·';
     ctx.fillText(String(ch), sx + 92 + i * 46, sy + 53);
   }
   ctx.textAlign = 'left';

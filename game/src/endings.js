@@ -6,6 +6,7 @@ import { timeLeft, PUZZLES } from './state.js';
 import { JOURNAL_PAGES } from './journal.js';
 import { drawDarmoPortrait, memoryWords } from './foreman.js';
 import { PROOF } from './proof-record.js';
+import { INK, FADED, RED, GREEN } from './inks.js';
 
 export const ENDINGS = [
   {
@@ -57,12 +58,11 @@ export function marks(state) {
 }
 
 function tile(ctx, x, y, w, value, label) {
-  ctx.fillStyle = '#efe2c4';
-  roundRect(ctx, x, y, w, 62, 8);
-  ctx.fill();
-  ctx.fillStyle = '#2a1a10';
+  ctx.fillStyle = INK;
+  ctx.fillRect(x, y, w, 62);
+  ctx.fillStyle = '#ffedc0';
   fitText(ctx, value, x + 12, y + 34, w - 20, 28, 'bold', SERIF);
-  ctx.fillStyle = '#6a5034';
+  ctx.fillStyle = '#d8c394';
   font(ctx, 12, 'bold', SANS);
   fitText(ctx, label, x + 12, y + 53, w - 20, 12, 'bold', SANS);
 }
@@ -72,9 +72,9 @@ export const endingView = {
   draw(ctx, state) {
     const e = ENDINGS.find((x) => x.id === state.ended) ?? ENDINGS[2];
     drawCard(ctx, 'YOU GOT OUT', `Ending ${ENDINGS.indexOf(e) + 1} of ${ENDINGS.length} · all ${PUZZLES.length} puzzles · room ${state.seed}`, E, false);
-    ctx.fillStyle = '#ffcf6a';
+    ctx.fillStyle = RED;
     fitText(ctx, e.title, E.x + 24, E.y + 112, E.w - 48, 50, 'bold', SERIF);
-    ctx.fillStyle = '#efe2c4';
+    ctx.fillStyle = INK;
     font(ctx, 17, 'normal', SERIF);
     drawWrapped(ctx, e.text, E.x + 24, E.y + 142, E.w - 48, 22);
     // the night in four numbers
@@ -88,12 +88,12 @@ export const endingView = {
     tiles.forEach(([v, l], i) => tile(ctx, E.x + 24 + i * (tw + 10), E.y + 196, tw, v, l));
     // the marks of a compositor
     const cy = E.y + 280;
-    ctx.fillStyle = '#f1d38a';
+    ctx.fillStyle = INK;
     font(ctx, 14, 'bold', SANS);
     ctx.fillText('MARKS OF A COMPOSITOR', E.x + 24, cy);
     marks(state).forEach(([label, ok], i) => {
       const y = cy + 14 + i * 26;
-      ctx.fillStyle = ok ? '#4a8a3a' : '#8a2a20';
+      ctx.fillStyle = ok ? GREEN : RED;
       roundRect(ctx, E.x + 24, y, 20, 20, 4);
       ctx.fill();
       ctx.fillStyle = '#fff3d8';
@@ -101,32 +101,32 @@ export const endingView = {
       ctx.textAlign = 'center';
       ctx.fillText(ok ? '✓' : '✗', E.x + 34, y + 15);
       ctx.textAlign = 'left';
-      ctx.fillStyle = ok ? '#efe2c4' : '#a89878';
+      ctx.fillStyle = ok ? INK : FADED;
       fitText(ctx, label, E.x + 52, y + 15, 234, 15, 'bold', SANS);
     });
     // what the foreman remembers of your night, in the order you did it
     const rx = E.x + 296;
-    ctx.fillStyle = '#f1d38a';
+    ctx.fillStyle = INK;
     font(ctx, 14, 'bold', SANS);
     ctx.fillText('PAK DARMO REMEMBERS YOU…', rx, cy);
     const deeds = state.memory.filter((k) => !k.startsWith('look')).slice(-6);
     deeds.forEach((k, i) => {
       const y = cy + 24 + i * 19;
-      ctx.fillStyle = '#c94a32';
+      ctx.fillStyle = RED;
       ctx.beginPath();
       ctx.arc(rx + 6, y - 5, 4, 0, Math.PI * 2);
       ctx.fill();
       if (i < deeds.length - 1) ctx.fillRect(rx + 5, y - 1, 2, 15);
-      ctx.fillStyle = '#efe2c4';
+      ctx.fillStyle = INK;
       font(ctx, 14, 'italic', SERIF);
       fitText(ctx, memoryWords(k), rx + 18, y, 240, 14, 'italic', SERIF);
     });
     // the twist
     drawDarmoPortrait(ctx, E.x + 24, E.y + E.h - 80, 52, 62, false);
-    ctx.fillStyle = '#9ab0c8';
+    ctx.fillStyle = FADED;
     font(ctx, 13, 'normal', SERIF);
     drawWrapped(ctx, 'Outside, a brass plate under the tube: SEALED 1959, IN MEMORY OF DARMO, FOREMAN. The tube has no other end.', E.x + 86, E.y + E.h - 62, 270, 16);
-    drawButton(ctx, 'NEW NIGHT (R)', AGAIN.x, AGAIN.y, AGAIN.w, AGAIN.h, { size: 17, fill: '#5a2c1a' });
+    drawButton(ctx, 'NEW NIGHT (R)', AGAIN.x, AGAIN.y, AGAIN.w, AGAIN.h, { size: 17, fill: INK });
   },
   click(state, x, y) {
     if (hit(AGAIN, x, y)) state.wantsRestart = true;

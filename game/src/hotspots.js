@@ -15,7 +15,7 @@ const take = (state, key) => {
 
 export const HOTSPOTS = [
   {
-    id: 'stick', name: 'Composing stick', rect: { x: 292, y: 2, w: 324, h: 58 }, pill: { x: 92, y: 18 }, main: true,
+    id: 'stick', name: 'Composing stick', rect: { x: 292, y: 2, w: 324, h: 58 }, pill: { x: 84, y: 14 }, main: true,
     verb: (s) => (hasItem(s, 'mirror') ? 'MIRROR' : 'LOOK'),
     act(state, item) {
       countTry(state, 'look:stick');
@@ -112,7 +112,7 @@ export const HOTSPOTS = [
     },
   },
   {
-    id: 'forme', name: 'Press bed', rect: { x: 378, y: 298, w: 184, h: 38 }, pill: { x: 410, y: 372 }, anchor: { x: 470, y: 330 }, main: true,
+    id: 'forme', name: 'Press bed', rect: { x: 378, y: 348, w: 184, h: 38 }, pill: { x: 408, y: 424 }, anchor: { x: 470, y: 380 }, main: true,
     verb: (s) => (heldItem(s) ? 'SET' : 'LOOK'),
     act(state, item) {
       if (item === 'sort') {
@@ -154,7 +154,7 @@ export const HOTSPOTS = [
     },
   },
   {
-    id: 'lever', name: 'Press bar', rect: { x: 600, y: 212, w: 112, h: 56 }, pill: { x: 568, y: 300 }, anchor: { x: 676, y: 244 }, main: true,
+    id: 'lever', name: 'Press bar', rect: { x: 600, y: 258, w: 112, h: 56 }, pill: { x: 588, y: 344 }, anchor: { x: 676, y: 290 }, main: true,
     verb: () => 'PULL',
     act(state) {
       const f = state.flags;
@@ -184,7 +184,7 @@ export const HOTSPOTS = [
     },
   },
   {
-    id: 'rounce', name: 'Rounce', rect: { x: 266, y: 310, w: 64, h: 62 }, pill: { x: 230, y: 380 },
+    id: 'rounce', name: 'Rounce', rect: { x: 266, y: 360, w: 64, h: 62 }, pill: { x: 230, y: 430 },
     verb: () => 'TURN',
     act(state) {
       remember(state, 'turn:rounce');
@@ -203,7 +203,7 @@ export const HOTSPOTS = [
     },
   },
   {
-    id: 'basket', name: 'Waste basket', rect: { x: 256, y: 376, w: 62, h: 74 }, pill: { x: 236, y: 454 },
+    id: 'basket', name: 'Waste basket', rect: { x: 674, y: 428, w: 62, h: 72 }, pill: { x: 640, y: 404 },
     verb: () => 'SEARCH',
     act(state) {
       remember(state, 'search:basket');
@@ -213,7 +213,7 @@ export const HOTSPOTS = [
     },
   },
   {
-    id: 'safe', name: 'Safe keypad', rect: { x: 18, y: 312, w: 156, h: 178 }, pill: { x: 10, y: 494 }, main: true, lock: 'safe',
+    id: 'safe', name: 'Safe keypad', rect: { x: 18, y: 312, w: 156, h: 178 }, pill: { x: 10, y: 497 }, main: true, lock: 'safe',
     verb: (s) => (s.flags.safeOpen ? 'SEARCH' : 'ENTER'),
     act(state) {
       if (state.flags.safeOpen) {
@@ -230,7 +230,7 @@ export const HOTSPOTS = [
     },
   },
   {
-    id: 'door', name: 'Door dial', rect: { x: 720, y: 104, w: 96, h: 270 }, pill: { x: 700, y: 272 }, anchor: { x: 766, y: 252 }, main: true, lock: 'door',
+    id: 'door', name: 'Door dial', rect: { x: 720, y: 104, w: 96, h: 270 }, pill: { x: 716, y: 292 }, anchor: { x: 766, y: 254 }, main: true, lock: 'door',
     verb: (s) => (s.flags.doorOpen ? 'EXIT' : 'TURN'),
     act(state) {
       if (state.flags.doorOpen) {

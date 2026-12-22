@@ -11,6 +11,7 @@ import { chooseEnding } from './endings.js';
 
 const act = (state, id, item = null) => {
   state.touched[id] = true;
+  state.moves += 1;
   HOTSPOTS.find((h) => h.id === id).act(state, item);
 };
 

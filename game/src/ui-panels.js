@@ -12,6 +12,7 @@ import { visibleHotspots } from './hotspots.js';
 import { currentObjective, hintReady, secondsUntilHint } from './hints.js';
 import { availableMoves } from './next-moves.js';
 import { contentStats } from './content-stats.js';
+import { PROOF } from './proof-record.js';
 
 export function drawBanner(ctx) {
   const g = ctx.createLinearGradient(0, 0, 0, BANNER.h);
@@ -79,6 +80,11 @@ export function drawPanel(ctx, state) {
   font(ctx, 12, 'bold', SANS);
   ctx.textAlign = 'right';
   ctx.fillText('MIDNIGHT · 23 DEC 1958', x + w - 12, y + 26);
+  ctx.fillStyle = '#ffe0a0';
+  font(ctx, 14, 'bold', SANS);
+  ctx.fillText(`MOVES ${state.moves} · FEWEST ${PROOF.fewestMoves}`, x + w - 12, y + 50);
+  ctx.fillStyle = '#c9b48a';
+  font(ctx, 12, 'bold', SANS);
   ctx.fillText(`HINTS USED ${state.hintsUsed}`, x + w - 12, y + 74);
   ctx.textAlign = 'left';
   y += 92;

@@ -24,6 +24,8 @@ The clue has been on the wall since you walked in: a line of lead type in a comp
 - **3 chained locks**: a padlock on the type-case drawer, a 4-digit keypad on the paper safe, and a 5-ring letter dial on the door.
 - **9 puzzles** in a chain you can reason out, **10 items**, **19 hotspots**, **4 endings**, a foreman who reacts to what you did, 4 hidden journal pages, and tiered hints.
 - **Seeded nights**: every game draws its own safe code and door word (140,000 combinations).
+- **Every room proven to open**: `node tools/prove-rooms.mjs` runs the game's own modules, searches the fewest moves out (16), then plays all 140,000 rooms reading the answers only from the wall and the proof, and checks that the traps (a wrong code, the word dialled forwards) hold. It caught a palindrome door word, since replaced.
+- **Moves and marks**: the panel counts your moves against the fewest; the ending card scores four marks of a compositor and replays what Pak Darmo remembers of your night.
 - Everything is drawn and synthesised by code: no image, sound or font files, no libraries, no network.
 
 ## Run it

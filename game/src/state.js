@@ -42,6 +42,7 @@ export function createState(seed) {
     memory: [],
     tries: {},
     hintsUsed: 0,
+    moves: 0,
     hintTier: {},
     lastProgress: 0,
     darmo: { line: 'Psst. Down the speaking tube, nak. It is Darmo, the foreman. The door locked itself at ten to midnight — the press runs at twelve, with you in here.', at: 0 },

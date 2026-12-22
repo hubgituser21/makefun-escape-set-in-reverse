@@ -3,7 +3,7 @@
 import { createState } from './state.js';
 
 const KEY = 'set-in-reverse/v1';
-const KEEP = ['seed', 'elapsed', 'penalty', 'flags', 'taken', 'inv', 'hand', 'ink', 'journal', 'solved', 'memory', 'tries', 'hintsUsed', 'hintTier', 'lastProgress', 'darmo', 'caption', 'touched', 'dial', 'showLabels', 'pressWarned', 'ended'];
+const KEEP = ['seed', 'elapsed', 'penalty', 'flags', 'taken', 'inv', 'hand', 'ink', 'journal', 'solved', 'memory', 'tries', 'hintsUsed', 'moves', 'hintTier', 'lastProgress', 'darmo', 'caption', 'touched', 'dial', 'showLabels', 'pressWarned', 'ended'];
 
 export function saveGame(state) {
   try {

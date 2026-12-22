@@ -9,6 +9,7 @@ import { DARMO_LINE_COUNT } from './foreman.js';
 import { HINT_LINE_COUNT } from './hints.js';
 import { JOURNAL_PAGES } from './journal.js';
 import { SOUND_COUNT } from './audio.js';
+import { PROOF } from './proof-record.js';
 
 export function contentStats() {
   return [
@@ -21,6 +22,6 @@ export function contentStats() {
     [HINT_LINE_COUNT, 'tiered hints'],
     [JOURNAL_PAGES.length, 'journal pages'],
     [SOUND_COUNT, 'synth sounds'],
-    [SEED_VARIATIONS.toLocaleString('en-US'), 'seeded rooms'],
+    [SEED_VARIATIONS.toLocaleString('en-US'), `rooms, all ${PROOF.escaped === SEED_VARIATIONS ? 'proven to open' : 'unproven'}`],
   ];
 }

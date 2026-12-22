@@ -65,8 +65,8 @@ export function drawLighting(ctx, state, w, h) {
   // darkness, thick in the corners
   const dark = ctx.createRadialGradient(LAMP.x, LAMP.y + 110, 60, LAMP.x, LAMP.y + 110, 620);
   dark.addColorStop(0, 'rgba(0,0,0,0)');
-  dark.addColorStop(0.45, `rgba(8,4,10,${0.25 - bright * 0.1 + flicker})`);
-  dark.addColorStop(1, `rgba(4,2,8,${0.82 - bright * 0.2})`);
+  dark.addColorStop(0.45, `rgba(8,4,10,${0.16 - bright * 0.08 + flicker})`);
+  dark.addColorStop(1, `rgba(4,2,8,${0.62 - bright * 0.2})`);
   ctx.fillStyle = dark;
   ctx.fillRect(0, 0, w, h);
   // cold moonlight falling from the window across the floor

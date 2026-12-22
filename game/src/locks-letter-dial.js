@@ -32,6 +32,8 @@ function turn(state, i, step) {
 function tryDoor(state) {
   const entry = state.dial.join('');
   const o = state.overlay;
+  if (o.result === 'open') return;
+  state.moves += 1;
   if (entry === state.puzzle.reversed) {
     state.flags.doorOpen = true;
     state.animTargets.door = 1;

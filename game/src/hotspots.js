@@ -335,6 +335,7 @@ export function hotspotAt(state, x, y) {
 
 export function activateHotspot(state, hotspot) {
   const item = heldItem(state);
+  state.moves += 1;
   hotspot.act(state, item);
   if (item && hotspot.id !== 'stick') state.hand = state.inv.includes(item) ? state.hand : -1;
   return isSolved(state, 'door');

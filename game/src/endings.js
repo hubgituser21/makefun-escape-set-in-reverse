@@ -4,7 +4,8 @@ import { font, fitText, roundRect, SANS, SERIF, TYPE, drawWrapped, formatClock }
 import { drawCard, drawButton, hit } from './overlays.js';
 import { timeLeft, PUZZLES } from './state.js';
 import { JOURNAL_PAGES } from './journal.js';
-import { drawDarmoPortrait } from './foreman.js';
+import { drawDarmoPortrait, memoryWords } from './foreman.js';
+import { PROOF } from './proof-record.js';
 
 export const ENDINGS = [
   {
@@ -38,52 +39,93 @@ export function chooseEnding(state) {
 }
 
 /** The ending card sits to the left, so the open door and the dawn behind it stay in view. */
-const E = { x: 20, y: 18, w: 650, h: 490 };
-const AGAIN = { x: E.x + E.w - 290, y: E.y + E.h - 62, w: 266, h: 44 };
+const E = { x: 20, y: 14, w: 650, h: 498 };
+const AGAIN = { x: E.x + E.w - 250, y: E.y + E.h - 56, w: 226, h: 40 };
+
+export function wrongTries(state) {
+  return Object.entries(state.tries).filter(([k]) => !k.startsWith('look')).reduce((a, [, v]) => a + v, 0);
+}
+
+/** The three marks a compositor is judged by, each ticked or not. */
+export function marks(state) {
+  return [
+    ['Out before the press ran', timeLeft(state) > 0],
+    [`Within ${PROOF.fewestMoves + 6} moves (fewest is ${PROOF.fewestMoves})`, state.moves <= PROOF.fewestMoves + 6],
+    ['Never asked for a hint', state.hintsUsed === 0],
+    ['Never dialled the word forwards', !state.tries['dial-forward']],
+  ];
+}
+
+function tile(ctx, x, y, w, value, label) {
+  ctx.fillStyle = '#efe2c4';
+  roundRect(ctx, x, y, w, 62, 8);
+  ctx.fill();
+  ctx.fillStyle = '#2a1a10';
+  fitText(ctx, value, x + 12, y + 34, w - 20, 28, 'bold', SERIF);
+  ctx.fillStyle = '#6a5034';
+  font(ctx, 12, 'bold', SANS);
+  fitText(ctx, label, x + 12, y + 53, w - 20, 12, 'bold', SANS);
+}
 
 export const endingView = {
   draw(ctx, state) {
     const e = ENDINGS.find((x) => x.id === state.ended) ?? ENDINGS[2];
-    drawCard(ctx, 'YOU GOT OUT', `Ending ${ENDINGS.indexOf(e) + 1} of ${ENDINGS.length} · all ${PUZZLES.length} puzzles, all 3 locks`, E, false);
+    drawCard(ctx, 'YOU GOT OUT', `Ending ${ENDINGS.indexOf(e) + 1} of ${ENDINGS.length} · all ${PUZZLES.length} puzzles, all 3 locks · room ${state.seed}`, E, false);
     ctx.fillStyle = '#ffcf6a';
-    fitText(ctx, e.title, E.x + 24, E.y + 122, E.w - 48, 54, 'bold', SERIF);
+    fitText(ctx, e.title, E.x + 24, E.y + 112, E.w - 48, 50, 'bold', SERIF);
     ctx.fillStyle = '#efe2c4';
-    font(ctx, 18, 'normal', SERIF);
-    drawWrapped(ctx, e.text, E.x + 24, E.y + 156, E.w - 48, 24);
-    // the night's record
-    const rows = [
-      ['Time left on the press', formatClock(timeLeft(state))],
-      ['Puzzles solved', `${state.solved.length} of ${PUZZLES.length}`],
-      ['Hints taken', String(state.hintsUsed)],
-      ['Journal pages', `${state.journal.length} of ${JOURNAL_PAGES.length}`],
-      ['Wrong tries', String(Object.entries(state.tries).filter(([k]) => !k.startsWith('look')).reduce((a, [, v]) => a + v, 0))],
-      ['Pak Darmo remembers', `${state.memory.length} things`],
+    font(ctx, 17, 'normal', SERIF);
+    drawWrapped(ctx, e.text, E.x + 24, E.y + 142, E.w - 48, 22);
+    // the night in four numbers
+    const tw = (E.w - 48 - 30) / 4;
+    const tiles = [
+      [formatClock(timeLeft(state)), 'LEFT ON THE PRESS'],
+      [`${state.moves}`, `MOVES · FEWEST ${PROOF.fewestMoves}`],
+      [`${wrongTries(state)}`, 'WRONG TRIES'],
+      [`${state.memory.length}`, 'DARMO REMEMBERS'],
     ];
-    ctx.fillStyle = '#2a2018';
-    roundRect(ctx, E.x + 24, E.y + 222, 350, 188, 10);
-    ctx.fill();
-    rows.forEach(([k, v], i) => {
-      ctx.fillStyle = '#b9a580';
-      font(ctx, 15, 'bold', SANS);
-      ctx.fillText(k.toUpperCase(), E.x + 38, E.y + 252 + i * 28);
+    tiles.forEach(([v, l], i) => tile(ctx, E.x + 24 + i * (tw + 10), E.y + 196, tw, v, l));
+    // the marks of a compositor
+    const cy = E.y + 280;
+    ctx.fillStyle = '#f1d38a';
+    font(ctx, 14, 'bold', SANS);
+    ctx.fillText('MARKS OF A COMPOSITOR', E.x + 24, cy);
+    marks(state).forEach(([label, ok], i) => {
+      const y = cy + 14 + i * 26;
+      ctx.fillStyle = ok ? '#4a8a3a' : '#8a2a20';
+      roundRect(ctx, E.x + 24, y, 20, 20, 4);
+      ctx.fill();
       ctx.fillStyle = '#fff3d8';
-      font(ctx, 17, 'bold', TYPE);
-      ctx.textAlign = 'right';
-      ctx.fillText(v, E.x + 360, E.y + 252 + i * 28);
+      font(ctx, 15, 'bold', SANS);
+      ctx.textAlign = 'center';
+      ctx.fillText(ok ? '✓' : '✗', E.x + 34, y + 15);
       ctx.textAlign = 'left';
+      ctx.fillStyle = ok ? '#efe2c4' : '#a89878';
+      fitText(ctx, label, E.x + 52, y + 15, 250, 15, 'bold', SANS);
     });
-    // the foreman's last word, and the twist
-    drawDarmoPortrait(ctx, E.x + 396, E.y + 222, 86, 98, false);
-    ctx.fillStyle = '#efe2c4';
-    font(ctx, 15, 'italic', SERIF);
-    drawWrapped(ctx, '“Go on, nak. Somebody should read it.”', E.x + 492, E.y + 246, 140, 20);
+    // what the foreman remembers of your night, in the order you did it
+    const rx = E.x + 330;
+    ctx.fillStyle = '#f1d38a';
+    font(ctx, 14, 'bold', SANS);
+    ctx.fillText('PAK DARMO REMEMBERS YOU…', rx, cy);
+    const deeds = state.memory.filter((k) => !k.startsWith('look')).slice(-6);
+    deeds.forEach((k, i) => {
+      const y = cy + 24 + i * 19;
+      ctx.fillStyle = '#c94a32';
+      ctx.beginPath();
+      ctx.arc(rx + 6, y - 5, 4, 0, Math.PI * 2);
+      ctx.fill();
+      if (i < deeds.length - 1) ctx.fillRect(rx + 5, y - 1, 2, 15);
+      ctx.fillStyle = '#efe2c4';
+      font(ctx, 14, 'italic', SERIF);
+      fitText(ctx, memoryWords(k), rx + 18, y, 280, 14, 'italic', SERIF);
+    });
+    // the twist
+    drawDarmoPortrait(ctx, E.x + 24, E.y + E.h - 80, 52, 62, false);
     ctx.fillStyle = '#9ab0c8';
     font(ctx, 13, 'normal', SERIF);
-    drawWrapped(ctx, 'A brass plate under the tube outside reads: SEALED 1959, IN MEMORY OF DARMO, FOREMAN. The tube has no other end.', E.x + 396, E.y + 342, 236, 17);
-    ctx.fillStyle = '#8a7a5a';
-    font(ctx, 12, 'bold', SANS);
-    ctx.fillText(`Seed ${state.seed} · ${ENDINGS.length} endings · R for a new night`, E.x + 24, E.y + E.h - 34);
-    drawButton(ctx, 'PLAY A NEW NIGHT  (R)', AGAIN.x, AGAIN.y, AGAIN.w, AGAIN.h, { size: 17, fill: '#5a2c1a' });
+    drawWrapped(ctx, 'Outside, a brass plate under the tube: SEALED 1959, IN MEMORY OF DARMO, FOREMAN. The tube has no other end.', E.x + 86, E.y + E.h - 62, 300, 16);
+    drawButton(ctx, 'NEW NIGHT  (R)', AGAIN.x, AGAIN.y, AGAIN.w, AGAIN.h, { size: 17, fill: '#5a2c1a' });
   },
   click(state, x, y) {
     if (hit(AGAIN, x, y)) state.wantsRestart = true;

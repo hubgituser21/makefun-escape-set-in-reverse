@@ -22,7 +22,7 @@ export const DOOR_WORDS = [
   ['KABAR', 'news'],
   ['HURUF', 'letter'],
   ['SINAR', 'ray of light'],
-  ['MALAM', 'night'],
+  ['WARTA', 'tidings'],
   ['EMBUN', 'dew'],
   ['CETAK', 'to print'],
   ['LAMPU', 'lamp'],
@@ -44,7 +44,12 @@ export function makePuzzle(seed) {
   const rand = mulberry32(seed);
   const code = [];
   for (let i = 0; i < CODE_LENGTH; i++) code.push(Math.floor(rand() * 10));
-  const [word, meaning] = DOOR_WORDS[Math.floor(rand() * DOOR_WORDS.length)];
+  return puzzleFrom(code, Math.floor(rand() * DOOR_WORDS.length));
+}
+
+/** One room of the 140,000: a code and a door word. tools/prove-rooms.mjs walks every one of them. */
+export function puzzleFrom(code, wordIndex) {
+  const [word, meaning] = DOOR_WORDS[wordIndex];
   return {
     code,
     word,

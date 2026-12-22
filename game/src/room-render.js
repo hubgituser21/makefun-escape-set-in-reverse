@@ -24,32 +24,32 @@ function plaster(ctx, rand, x, y, w, h, base, speck) {
 }
 
 function drawWalls(ctx, rand) {
-  // back wall: warm plaster with a stained band and dark wainscot
-  plaster(ctx, rand, BACK.x0, 0, BACK.x1 - BACK.x0, FLOOR_Y, '#6e5436', ['#3a2a1a', '#8a6a44', '#2a1d12', '#a07c50']);
+  // back wall: limewashed harbour green, as Semarang's old print shops were, over an oxblood wainscot
+  plaster(ctx, rand, BACK.x0, 0, BACK.x1 - BACK.x0, FLOOR_Y, '#4d7766', ['#2e4a40', '#6a9686', '#24382f', '#86ab98']);
   const stain = ctx.createLinearGradient(0, 0, 0, FLOOR_Y);
   stain.addColorStop(0, 'rgba(20,12,6,0.5)');
   stain.addColorStop(0.5, 'rgba(0,0,0,0)');
   stain.addColorStop(1, 'rgba(20,12,6,0.35)');
   ctx.fillStyle = stain;
   ctx.fillRect(BACK.x0, 0, BACK.x1 - BACK.x0, FLOOR_Y);
-  ctx.fillStyle = '#3b2716';
+  ctx.fillStyle = '#4a1c18';
   ctx.fillRect(BACK.x0, 286, BACK.x1 - BACK.x0, 86);
-  ctx.fillStyle = '#4b331d';
+  ctx.fillStyle = '#5e2620';
   for (let x = BACK.x0 + 6; x < BACK.x1; x += 58) ctx.fillRect(x, 294, 50, 70);
-  ctx.fillStyle = '#7b5a35';
+  ctx.fillStyle = '#b08a44';
   ctx.fillRect(BACK.x0, 282, BACK.x1 - BACK.x0, 6);
 
   // side walls in perspective, darker
-  ctx.fillStyle = '#4a3622';
+  ctx.fillStyle = '#365a4c';
   ctx.beginPath();
   ctx.moveTo(0, 0); ctx.lineTo(BACK.x0, 0); ctx.lineTo(BACK.x0, FLOOR_Y); ctx.lineTo(0, 470);
   ctx.fill();
-  ctx.fillStyle = '#433020';
+  ctx.fillStyle = '#31524a';
   ctx.beginPath();
   ctx.moveTo(916, 0); ctx.lineTo(BACK.x1, 0); ctx.lineTo(BACK.x1, FLOOR_Y); ctx.lineTo(916, 470);
   ctx.fill();
   // wainscot on side walls
-  ctx.fillStyle = '#2e1f12';
+  ctx.fillStyle = '#3a1612';
   ctx.beginPath();
   ctx.moveTo(0, 360); ctx.lineTo(BACK.x0, 284); ctx.lineTo(BACK.x0, FLOOR_Y); ctx.lineTo(0, 470);
   ctx.fill();

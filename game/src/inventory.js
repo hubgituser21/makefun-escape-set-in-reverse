@@ -67,6 +67,7 @@ export function itemName(state, id) {
 /** item + item recipes. Returns true when the pair meant something. */
 export function combine(state, a, b) {
   const pair = (x, y) => (a === x && b === y) || (a === y && b === x);
+  state.moves += 1;
   if (pair('key_inky', 'rag')) {
     replaceItem(state, 'key_inky', 'key');
     state.hand = state.inv.indexOf('key');

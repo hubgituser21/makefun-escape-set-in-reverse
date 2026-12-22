@@ -297,23 +297,23 @@ function drawDryingLine(ctx, rand) {
 function drawInkShelf(ctx, rand) {
   // a shelf of ink tins and jars between the press and the door
   ctx.fillStyle = 'rgba(0,0,0,0.4)';
-  ctx.fillRect(616, 226, 96, 8);
+  ctx.fillRect(616, 200, 96, 8);
   ctx.fillStyle = '#5a3a1e';
-  ctx.fillRect(612, 218, 96, 8);
+  ctx.fillRect(612, 192, 96, 8);
   ctx.fillStyle = '#3a2412';
-  ctx.fillRect(620, 226, 6, 14);
-  ctx.fillRect(694, 226, 6, 14);
+  ctx.fillRect(620, 200, 6, 14);
+  ctx.fillRect(694, 200, 6, 14);
   const colours = ['#a83a28', '#2a3a6a', '#1a1a1a', '#c99a3a', '#2a5a3a'];
   let x = 616;
   for (let i = 0; i < 6; i++) {
     const w = 10 + Math.floor(rand() * 6);
     const h = 14 + Math.floor(rand() * 12);
     ctx.fillStyle = colours[i % colours.length];
-    ctx.fillRect(x, 218 - h, w, h);
-    ctx.fillStyle = 'rgba(255,240,200,0.5)';
-    ctx.fillRect(x + 2, 218 - h + 4, w - 4, 4);
+    ctx.fillRect(x, 192 - h, w, h);
+    ctx.fillStyle = 'rgba(255,214,200,0.5)';
+    ctx.fillRect(x + 2, 192 - h + 4, w - 4, 4);
     ctx.fillStyle = 'rgba(255,255,255,0.15)';
-    ctx.fillRect(x + 1, 218 - h, 2, h);
+    ctx.fillRect(x + 1, 192 - h, 2, h);
     x += w + 3;
   }
 }
@@ -354,23 +354,20 @@ function drawStool(ctx) {
 }
 
 function drawPaperStack(ctx, rand) {
-  const x = 606;
-  for (let i = 0; i < 16; i++) {
-    const y = 382 - i * 4;
-    ctx.fillStyle = i % 2 ? '#e6dabd' : '#d4c6a2';
-    ctx.fillRect(x + (rand() - 0.5) * 6, y, 74, 4);
-  }
-  ctx.fillStyle = '#9c2a20';
-  ctx.fillRect(x + 2, 330, 70, 3);
-  for (let i = 0; i < 10; i++) {
-    const y = 412 - i * 3;
-    ctx.fillStyle = i % 2 ? '#efe3c6' : '#d9cba7';
-    ctx.fillRect(x + 50 + (rand() - 0.5) * 4, y, 64, 3);
-  }
-  ctx.fillStyle = 'rgba(0,0,0,0.4)';
+  // a ream of newsprint on the floor beside the press, tied with red tape
+  const x = 662;
+  ctx.fillStyle = 'rgba(0,0,0,0.45)';
   ctx.beginPath();
-  ctx.ellipse(x + 64, 418, 70, 8, 0, 0, Math.PI * 2);
+  ctx.ellipse(x + 40, 420, 48, 7, 0, 0, Math.PI * 2);
   ctx.fill();
+  for (let i = 0; i < 11; i++) {
+    const y = 414 - i * 3.4;
+    ctx.fillStyle = i % 2 ? '#ece0c2' : '#d8caa6';
+    ctx.fillRect(x + (rand() - 0.5) * 5, y, 74, 3.4);
+  }
+  ctx.fillStyle = '#b0302a';
+  ctx.fillRect(x + 30, 380, 5, 38);
+  ctx.fillRect(x, 396, 74, 3);
 }
 
 function drawBasket(ctx) {

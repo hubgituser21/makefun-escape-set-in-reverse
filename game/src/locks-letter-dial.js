@@ -1,7 +1,6 @@
 // Lock 3: the door's letter dial, five brass rings A–Z. Click the arrows or type letters;
 // ←/→ pick a ring, ↑/↓ turn it, Enter tries the handle. The answer is the proof's word, set in reverse.
 
-import { CARD } from './layout.js';
 import { font, fitText, roundRect, SANS, TYPE, SERIF, drawWrapped } from './text.js';
 import { drawCard, drawButton, hit } from './overlays.js';
 import { solve, countTry, say } from './state.js';
@@ -12,14 +11,17 @@ import { sfx } from './audio.js';
 import { thump } from './feedback-fx.js';
 
 const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-const RING = { x: CARD.x + 360, y: CARD.y + 150, w: 84, h: 180, gap: 8 };
+/** The dial sits on the left half, so the door itself stays in view on the right. */
+const DC = { x: 10, y: 10, w: 450, h: 506 };
+const X0 = DC.x + 24;
+const RING = { x: X0 + 12, y: DC.y + 258, w: 70, h: 140, gap: 8 };
 
 function ringRect(i) {
   return { x: RING.x + i * (RING.w + RING.gap), y: RING.y, w: RING.w, h: RING.h };
 }
-const upRect = (i) => ({ x: ringRect(i).x + 10, y: RING.y - 52, w: RING.w - 20, h: 42 });
-const downRect = (i) => ({ x: ringRect(i).x + 10, y: RING.y + RING.h + 10, w: RING.w - 20, h: 42 });
-const TRY = { x: RING.x + 70, y: RING.y + RING.h + 66, w: 320, h: 50 };
+const upRect = (i) => ({ x: ringRect(i).x + 6, y: RING.y - 44, w: RING.w - 12, h: 34 });
+const downRect = (i) => ({ x: ringRect(i).x + 6, y: RING.y + RING.h + 10, w: RING.w - 12, h: 34 });
+const TRY = { x: X0 + 40, y: DC.y + DC.h - 56, w: DC.w - 128, h: 44 };
 
 function turn(state, i, step) {
   const cur = ALPHA.indexOf(state.dial[i]);
@@ -65,55 +67,60 @@ function tryDoor(state) {
 }
 
 export const dialView = {
+  card: DC,
   open(state) {
     if (!state.dial) state.dial = ['A', 'A', 'A', 'A', 'A'];
     state.overlay.sel = 0;
   },
   draw(ctx, state) {
     const o = state.overlay;
-    drawCard(ctx, 'THE DOOR · LETTER DIAL', 'Lock 3 of 3 — five brass rings of lead letters. ← → pick a ring, ↑ ↓ or type a letter, Enter tries.');
-    // left: the proof, if you have it
-    const lx = CARD.x + 24;
-    ctx.fillStyle = '#2a2018';
-    roundRect(ctx, lx, CARD.y + 84, 300, 370, 10);
-    ctx.fill();
+    // the door it belongs to, picked out in the room on the right
+    ctx.save();
+    ctx.strokeStyle = `rgba(255,214,120,${0.6 + 0.3 * Math.sin(state.stamp * 4)})`;
+    ctx.lineWidth = 3;
+    ctx.shadowColor = 'rgba(255,200,90,0.9)';
+    ctx.shadowBlur = 16;
+    roundRect(ctx, 714, 100, 104, 278, 8);
+    ctx.stroke();
+    ctx.restore();
+    drawCard(ctx, 'THE DOOR · LETTER DIAL', 'Lock 3 of 3 — ← → pick a ring, ↑ ↓ turn it, Enter tries.', DC);
+    // the proof, as a strip of newsprint
+    const py = DC.y + 78;
+    const pw = DC.w - 48;
     if (hasItem(state, 'proof')) {
       ctx.fillStyle = '#f3ead2';
-      ctx.fillRect(lx + 20, CARD.y + 100, 260, 200);
+      ctx.fillRect(X0, py, pw, 92);
+      ctx.fillStyle = 'rgba(120,90,40,0.15)';
+      for (let i = 0; i < 6; i++) ctx.fillRect(X0 + 12, py + 56 + i * 5, 130, 2);
       ctx.fillStyle = '#16110c';
-      ctx.textAlign = 'center';
-      font(ctx, 24, 'bold', SERIF);
-      ctx.fillText('SUARA SINAR', lx + 150, CARD.y + 132);
-      ctx.fillRect(lx + 32, CARD.y + 140, 236, 2);
-      fitText(ctx, 'THE PRESS ROOM DOOR KNOWS ONE WORD', lx + 150, CARD.y + 162, 236, 12, 'bold', SERIF);
+      font(ctx, 20, 'bold', SERIF);
+      ctx.fillText('SUARA SINAR', X0 + 12, py + 28);
+      ctx.fillRect(X0 + 12, py + 35, 150, 2);
+      fitText(ctx, 'THE DOOR KNOWS ONE WORD', X0 + 12, py + 50, 150, 10, 'bold', SERIF);
       ctx.fillStyle = '#b22a20';
-      font(ctx, 48, 'bold', TYPE);
-      ctx.fillText(state.puzzle.word, lx + 150, CARD.y + 220);
+      ctx.textAlign = 'center';
+      fitText(ctx, state.puzzle.word, X0 + 286, py + 58, 210, 50, 'bold', TYPE);
       ctx.fillStyle = '#3a2a1a';
       font(ctx, 11, 'italic', SERIF);
-      ctx.fillText('— and the door, like every line', lx + 150, CARD.y + 248);
-      ctx.fillText('of type, is set backwards.', lx + 150, CARD.y + 263);
+      ctx.fillText('— and the door, like every line of type, is set backwards.', X0 + pw / 2, py + 84);
       ctx.textAlign = 'left';
-      ctx.fillStyle = '#f1d38a';
-      font(ctx, 15, 'bold', SANS);
-      ctx.fillText('YOUR PROOF', lx + 20, CARD.y + 326);
     } else {
-      drawItemIcon(ctx, 'paper', lx + 150, CARD.y + 190, 2, state);
+      ctx.fillStyle = '#2a2018';
+      ctx.fillRect(X0, py, pw, 92);
       ctx.fillStyle = '#b9a580';
-      font(ctx, 16, 'italic', SERIF);
-      drawWrapped(ctx, 'No proof yet. The word for this door is set in the forme on the press bed.', lx + 20, CARD.y + 300, 260, 21);
+      font(ctx, 15, 'italic', SERIF);
+      drawWrapped(ctx, 'No proof yet. The word for this door is set in the forme on the press bed.', X0 + 14, py + 36, pw - 28, 20);
     }
     if (o.result === 'forward' || (state.tries['dial-forward'] ?? 0) > 0) {
       ctx.fillStyle = '#ffcf6a';
-      font(ctx, 16, 'bold', SANS);
-      drawWrapped(ctx, 'Right letters, wrong way. The type is set backwards — so is the way out.', lx + 20, CARD.y + 360, 260, 21);
+      fitText(ctx, 'Right letters, wrong way. The type is set backwards — so is the way out.', X0, py + 116, pw, 15, 'bold', SANS);
     }
     // the rings
     const shake = Math.sin(state.stamp * 60) * 8 * state.anim.shake;
     ctx.save();
     ctx.translate(shake, 0);
     ctx.fillStyle = '#6a4a1a';
-    roundRect(ctx, RING.x - 18, RING.y - 14, 5 * (RING.w + RING.gap) + 28, RING.h + 28, 14);
+    roundRect(ctx, RING.x - 12, RING.y - 10, 5 * (RING.w + RING.gap) + 16, RING.h + 20, 12);
     ctx.fill();
     state.dial.forEach((letter, i) => {
       const r = ringRect(i);
@@ -127,12 +134,12 @@ export const dialView = {
       const idx = ALPHA.indexOf(letter);
       ctx.textAlign = 'center';
       ctx.fillStyle = 'rgba(30,20,8,0.45)';
-      font(ctx, 26, 'bold', TYPE);
-      ctx.fillText(ALPHA[(idx + 25) % 26], r.x + r.w / 2, r.y + 44);
-      ctx.fillText(ALPHA[(idx + 1) % 26], r.x + r.w / 2, r.y + r.h - 22);
+      font(ctx, 22, 'bold', TYPE);
+      ctx.fillText(ALPHA[(idx + 25) % 26], r.x + r.w / 2, r.y + 32);
+      ctx.fillText(ALPHA[(idx + 1) % 26], r.x + r.w / 2, r.y + r.h - 14);
       ctx.fillStyle = '#140c04';
-      font(ctx, 58, 'bold', TYPE);
-      ctx.fillText(letter, r.x + r.w / 2, r.y + r.h / 2 + 20);
+      font(ctx, 50, 'bold', TYPE);
+      ctx.fillText(letter, r.x + r.w / 2, r.y + r.h / 2 + 17);
       ctx.textAlign = 'left';
       if (o.sel === i) {
         ctx.strokeStyle = '#ffcf6a';
@@ -140,14 +147,14 @@ export const dialView = {
         roundRect(ctx, r.x - 3, r.y - 3, r.w + 6, r.h + 6, 10);
         ctx.stroke();
       }
-      drawButton(ctx, '▲', upRect(i).x, upRect(i).y, upRect(i).w, upRect(i).h, { size: 18 });
-      drawButton(ctx, '▼', downRect(i).x, downRect(i).y, downRect(i).w, downRect(i).h, { size: 18 });
+      drawButton(ctx, '▲', upRect(i).x, upRect(i).y, upRect(i).w, upRect(i).h, { size: 16 });
+      drawButton(ctx, '▼', downRect(i).x, downRect(i).y, downRect(i).w, downRect(i).h, { size: 16 });
     });
     ctx.restore();
     const ok = o.result === 'open';
     drawButton(ctx, ok ? 'THE BOLT DRAWS BACK' : 'TRY THE HANDLE  ⏎', TRY.x, TRY.y, TRY.w, TRY.h, {
       fill: ok ? '#2c5a2c' : '#5a2c1a',
-      size: 20,
+      size: 18,
     });
   },
   click(state, x, y) {

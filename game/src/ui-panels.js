@@ -125,8 +125,21 @@ export function drawPanel(ctx, state) {
   const obj = currentObjective(state);
   ctx.fillStyle = '#efe2c4';
   font(ctx, 14, 'bold', SANS);
-  const now = obj ? PUZZLES.find((p) => p.id === obj.id).name : state.ended ? 'Escaped — all 3 locks open' : 'Walk out the door';
-  fitText(ctx, `☐ NOW: ${now}`, x + 14, y + 48, w - 28, 15, 'bold', SANS);
+  const done = !obj && state.ended;
+  const now = obj ? PUZZLES.find((p) => p.id === obj.id).name : done ? 'Escaped — all 3 locks open' : 'Walk out the door';
+  // a ticked box once you are out
+  ctx.strokeStyle = done ? '#8be08a' : '#efe2c4';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(x + 15, y + 36, 14, 14);
+  if (done) {
+    ctx.strokeStyle = '#8be08a';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(x + 17, y + 43); ctx.lineTo(x + 21, y + 48); ctx.lineTo(x + 31, y + 33);
+    ctx.stroke();
+  }
+  ctx.fillStyle = done ? '#8be08a' : '#efe2c4';
+  fitText(ctx, `${done ? 'DONE' : 'NOW'}: ${now}`, x + 38, y + 48, w - 52, 15, 'bold', SANS);
   y += 72;
   drawDarmoBox(ctx, state, x, y, w, PANEL.y + PANEL.h - y);
 }
@@ -223,6 +236,7 @@ export function drawContentBar(ctx) {
 /** Verb labels on the room's hotspots ("LOOK Composing stick"), lock tags, and NEW dots. Room-local. */
 export function drawHotspotPills(ctx, state) {
   const held = heldItem(state);
+  state.pillRects = [];
   for (const h of visibleHotspots(state)) {
     const hovered = state.hover === h.id;
     if (!hovered && !(state.showLabels && h.main)) continue;
@@ -237,6 +251,8 @@ export function drawHotspotPills(ctx, state) {
     const total = vw + nw + tagW;
     const px = Math.max(4, Math.min(h.pill.x, 912 - total));
     const py = h.pill.y;
+    state.pillRects.push({ id: h.id, x: px, y: py, w: total, h: 26 });
+    if (h.anchor) drawLeader(ctx, px, py, total, 26, h.anchor);
     ctx.save();
     ctx.shadowColor = 'rgba(0,0,0,0.7)';
     ctx.shadowBlur = 8;
@@ -270,14 +286,36 @@ export function drawHotspotPills(ctx, state) {
   }
 }
 
+/** A thin line from a label to the thing it names, ending in a dot on the thing. */
+function drawLeader(ctx, x, y, w, h, a) {
+  const nx = Math.max(x + 12, Math.min(a.x, x + w - 12));
+  const ny = a.y < y ? y : a.y > y + h ? y + h : y + h / 2;
+  if (a.x >= x && a.x <= x + w && a.y >= y && a.y <= y + h) return;
+  ctx.strokeStyle = 'rgba(255,236,190,0.9)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(nx, ny);
+  ctx.lineTo(a.x, a.y);
+  ctx.stroke();
+  ctx.fillStyle = '#ffcf6a';
+  ctx.strokeStyle = '#2a1a10';
+  ctx.beginPath();
+  ctx.arc(a.x, a.y, 4.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+}
+
+const CAPTION_X = 272;
+
 export function drawCaption(ctx, state) {
   const text = state.caption?.text;
-  if (!text) return;
+  if (!text || state.overlay) return;
   const age = state.elapsed - state.caption.at;
   const alpha = Math.max(0.55, Math.min(1, 1.6 - age / 12));
   ctx.fillStyle = `rgba(8,5,3,${0.82 * alpha})`;
-  ctx.fillRect(0, ROOM.h - 46, ROOM.w, 46);
+  // kept clear of the safe in the left corner
+  ctx.fillRect(CAPTION_X, ROOM.h - 46, ROOM.w - CAPTION_X, 46);
   ctx.fillStyle = `rgba(255,236,190,${alpha})`;
-  font(ctx, 16, 'normal', SERIF);
-  drawWrapped(ctx, text, 14, ROOM.h - 27, ROOM.w - 28, 19, 2);
+  font(ctx, 15, 'normal', SERIF);
+  drawWrapped(ctx, text, CAPTION_X + 12, ROOM.h - 27, ROOM.w - CAPTION_X - 24, 18, 2);
 }

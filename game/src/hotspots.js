@@ -49,7 +49,7 @@ export const HOTSPOTS = [
     },
   },
   {
-    id: 'tube', name: 'Speaking tube', rect: { x: 26, y: 186, w: 58, h: 66 }, pill: { x: 10, y: 258 }, main: true,
+    id: 'tube', name: 'Speaking tube', rect: { x: 26, y: 186, w: 58, h: 66 }, pill: { x: 10, y: 156 }, main: true,
     verb: () => 'TALK',
     act(state) {
       remember(state, 'talk:tube');
@@ -59,7 +59,7 @@ export const HOTSPOTS = [
     },
   },
   {
-    id: 'lamp', name: 'Lamp chain', rect: { x: 470, y: 126, w: 30, h: 40 }, pill: { x: 506, y: 136 },
+    id: 'lamp', name: 'Lamp chain', rect: { x: 206, y: 60, w: 64, h: 48 }, pill: { x: 276, y: 70 },
     verb: () => 'PULL',
     act(state) {
       remember(state, 'pull:lamp');
@@ -77,7 +77,7 @@ export const HOTSPOTS = [
     },
   },
   {
-    id: 'padlock', name: 'HEAD drawer', rect: { x: 112, y: 284, w: 176, h: 34 }, pill: { x: 150, y: 322 }, main: true, lock: 'drawer',
+    id: 'padlock', name: 'HEAD drawer', rect: { x: 112, y: 284, w: 176, h: 34 }, pill: { x: 110, y: 252 }, anchor: { x: 200, y: 296 }, main: true, lock: 'drawer',
     verb: (s) => (s.flags.drawerOpen ? 'SEARCH' : 'UNLOCK'),
     act(state, item) {
       if (state.flags.drawerOpen) {
@@ -112,7 +112,7 @@ export const HOTSPOTS = [
     },
   },
   {
-    id: 'forme', name: 'Press bed', rect: { x: 400, y: 290, w: 124, h: 44 }, pill: { x: 392, y: 352 }, main: true,
+    id: 'forme', name: 'Press bed', rect: { x: 378, y: 298, w: 184, h: 38 }, pill: { x: 410, y: 372 }, anchor: { x: 470, y: 330 }, main: true,
     verb: (s) => (heldItem(s) ? 'SET' : 'LOOK'),
     act(state, item) {
       if (item === 'sort') {
@@ -154,7 +154,7 @@ export const HOTSPOTS = [
     },
   },
   {
-    id: 'lever', name: 'Press bar', rect: { x: 540, y: 186, w: 112, h: 70 }, pill: { x: 560, y: 254 }, main: true,
+    id: 'lever', name: 'Press bar', rect: { x: 600, y: 212, w: 112, h: 56 }, pill: { x: 568, y: 300 }, anchor: { x: 676, y: 244 }, main: true,
     verb: () => 'PULL',
     act(state) {
       const f = state.flags;
@@ -184,7 +184,7 @@ export const HOTSPOTS = [
     },
   },
   {
-    id: 'rounce', name: 'Rounce', rect: { x: 306, y: 314, w: 52, h: 50 }, pill: { x: 254, y: 366 },
+    id: 'rounce', name: 'Rounce', rect: { x: 266, y: 310, w: 64, h: 62 }, pill: { x: 230, y: 380 },
     verb: () => 'TURN',
     act(state) {
       remember(state, 'turn:rounce');
@@ -194,7 +194,7 @@ export const HOTSPOTS = [
     },
   },
   {
-    id: 'paperstack', name: 'Newsprint stack', rect: { x: 600, y: 316, w: 124, h: 104 }, pill: { x: 616, y: 424 },
+    id: 'paperstack', name: 'Newsprint stack', rect: { x: 656, y: 376, w: 90, h: 50 }, pill: { x: 620, y: 430 },
     verb: () => 'SEARCH',
     act(state) {
       remember(state, 'search:paperstack');
@@ -213,7 +213,7 @@ export const HOTSPOTS = [
     },
   },
   {
-    id: 'safe', name: 'Safe keypad', rect: { x: 18, y: 330, w: 150, h: 170 }, pill: { x: 10, y: 292 }, main: true, lock: 'safe',
+    id: 'safe', name: 'Safe keypad', rect: { x: 18, y: 312, w: 156, h: 178 }, pill: { x: 10, y: 494 }, main: true, lock: 'safe',
     verb: (s) => (s.flags.safeOpen ? 'SEARCH' : 'ENTER'),
     act(state) {
       if (state.flags.safeOpen) {
@@ -230,7 +230,7 @@ export const HOTSPOTS = [
     },
   },
   {
-    id: 'door', name: 'Door letter dial', rect: { x: 720, y: 104, w: 96, h: 270 }, pill: { x: 716, y: 380 }, main: true, lock: 'door',
+    id: 'door', name: 'Door dial', rect: { x: 720, y: 104, w: 96, h: 270 }, pill: { x: 700, y: 272 }, anchor: { x: 766, y: 252 }, main: true, lock: 'door',
     verb: (s) => (s.flags.doorOpen ? 'EXIT' : 'TURN'),
     act(state) {
       if (state.flags.doorOpen) {
@@ -299,7 +299,7 @@ export const HOTSPOTS = [
     },
   },
   {
-    id: 'shelf', name: 'Ink shelf', rect: { x: 608, y: 190, w: 104, h: 40 }, pill: { x: 596, y: 162 },
+    id: 'shelf', name: 'Ink shelf', rect: { x: 608, y: 160, w: 104, h: 40 }, pill: { x: 596, y: 136 },
     verb: () => 'LOOK',
     act(state) {
       remember(state, 'look:shelf');

@@ -156,6 +156,26 @@ async function main() {
       const { data } = await s('Page.captureScreenshot', { format: 'jpeg', quality: 80 });
       writeFileSync(join(tmpdir(), 'sir-playtest-end.jpg'), Buffer.from(data, 'base64'));
     }
+    if (mode === 'labels') {
+      // every label must stand clear of every other label and of every other lock, clue or tool
+      for (const q of ['?new&seed=7', '?shot=cover&seed=1958']) {
+        await open(q);
+        const bad = await evaluate(`(() => {
+          const g = window.__game;
+          g.step(0.05);
+          const p = g.state.pillRects;
+          const spots = g.hotspots.filter((h) => h.main);
+          const over = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+          const out = [];
+          for (let i = 0; i < p.length; i++) {
+            for (let j = i + 1; j < p.length; j++) if (over(p[i], p[j])) out.push(p[i].id + ' x ' + p[j].id);
+            for (const h of spots) if (h.id !== p[i].id && over(p[i], h.rect)) out.push(p[i].id + ' covers ' + h.id);
+          }
+          return { labels: p.length, problems: out };
+        })()`);
+        console.log(q, JSON.stringify(bad));
+      }
+    }
     if (mode === 'peek') {
       await open(process.argv[3] ?? '?new&seed=1');
       const { data } = await s('Page.captureScreenshot', { format: 'jpeg', quality: 85 });

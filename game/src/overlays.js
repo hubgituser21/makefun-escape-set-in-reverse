@@ -40,12 +40,17 @@ export function closeOverlay(state) {
   sfx('tick');
 }
 
-const CLOSE = { x: CARD.x + CARD.w - 46, y: CARD.y + 10, w: 36, h: 36 };
+/** Close-ups that sit to one side (keypad, dial, ending) name their own card, so the room stays in view. */
+function cardOf(kind) {
+  return views()[kind]?.card ?? CARD;
+}
+const closeRect = (card) => ({ x: card.x + card.w - 46, y: card.y + 10, w: 36, h: 36 });
 
 /** The shared card every close-up sits on: a dark printed sheet with a title strip and a close button. */
 export function drawCard(ctx, title, subtitle, card = CARD, closable = true) {
-  ctx.fillStyle = closable ? 'rgba(6,4,2,0.5)' : 'rgba(6,4,2,0.2)';
+  ctx.fillStyle = card !== CARD ? 'rgba(6,4,2,0.06)' : closable ? 'rgba(6,4,2,0.5)' : 'rgba(6,4,2,0.2)';
   ctx.fillRect(0, 0, 916, 526);
+  const CLOSE = closeRect(card);
   ctx.save();
   ctx.shadowColor = 'rgba(0,0,0,0.8)';
   ctx.shadowBlur = 24;
@@ -86,7 +91,9 @@ export function drawOverlay(ctx, state) {
 export function overlayClick(state, x, y) {
   const o = state.overlay;
   if (!o) return false;
-  const inCard = x >= CARD.x && y >= CARD.y && x < CARD.x + CARD.w && y < CARD.y + CARD.h;
+  const card = cardOf(o.kind);
+  const CLOSE = closeRect(card);
+  const inCard = x >= card.x && y >= card.y && x < card.x + card.w && y < card.y + card.h;
   const onClose = x >= CLOSE.x && y >= CLOSE.y && x < CLOSE.x + CLOSE.w && y < CLOSE.y + CLOSE.h;
   if (o.kind !== 'ending' && (!inCard || onClose)) {
     closeOverlay(state);

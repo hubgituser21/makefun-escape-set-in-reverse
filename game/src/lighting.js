@@ -3,7 +3,7 @@
 
 import { mulberry32 } from './seed.js';
 
-const LAMP = { x: 458, y: 128 };
+export const LAMP = { x: 236, y: 96 };
 const dust = [];
 {
   const rand = mulberry32(23);
@@ -58,75 +58,84 @@ export function drawLamp(ctx, state) {
   ctx.fill();
 }
 
-/** Darkens the room away from the lamp, then adds the warm cone and the moonlight. */
+/** A little shadow in the corners, the lamp's warm light over the type cases, and cold moonlight from the window. */
 export function drawLighting(ctx, state, w, h) {
   const bright = state.flags.lampBright ? 1 : 0;
-  const flicker = 0.03 * Math.sin(state.stamp * 13) * Math.sin(state.stamp * 3.1);
-  // darkness, thick in the corners
-  const dark = ctx.createRadialGradient(LAMP.x, LAMP.y + 110, 60, LAMP.x, LAMP.y + 110, 620);
+  const flicker = 0.02 * Math.sin(state.stamp * 13) * Math.sin(state.stamp * 3.1);
+  // the corners fall off, but the room stays readable
+  const dark = ctx.createRadialGradient(470, 280, 140, 470, 280, 640);
   dark.addColorStop(0, 'rgba(0,0,0,0)');
-  dark.addColorStop(0.45, `rgba(8,4,10,${0.16 - bright * 0.08 + flicker})`);
-  dark.addColorStop(1, `rgba(4,2,8,${0.62 - bright * 0.2})`);
+  dark.addColorStop(0.55, `rgba(8,4,10,${0.08 - bright * 0.04})`);
+  dark.addColorStop(1, `rgba(4,2,8,${0.46 - bright * 0.12})`);
   ctx.fillStyle = dark;
   ctx.fillRect(0, 0, w, h);
-  // cold moonlight falling from the window across the floor
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
-  const moon = ctx.createLinearGradient(40, 100, 260, 480);
-  moon.addColorStop(0, 'rgba(80,110,160,0.14)');
-  moon.addColorStop(1, 'rgba(40,60,100,0)');
+  // cold moonlight: a blue wash on the left wall and a shaft across the floor
+  const wall = ctx.createRadialGradient(50, 100, 10, 50, 100, 200);
+  wall.addColorStop(0, 'rgba(90,130,200,0.28)');
+  wall.addColorStop(1, 'rgba(90,130,200,0)');
+  ctx.fillStyle = wall;
+  ctx.fillRect(0, 0, 260, 320);
+  const moon = ctx.createLinearGradient(40, 100, 300, 500);
+  moon.addColorStop(0, 'rgba(110,150,220,0.30)');
+  moon.addColorStop(1, 'rgba(60,90,160,0)');
   ctx.fillStyle = moon;
   ctx.beginPath();
-  ctx.moveTo(22, 60); ctx.lineTo(76, 70); ctx.lineTo(300, 480); ctx.lineTo(150, 500);
+  ctx.moveTo(22, 60); ctx.lineTo(78, 64); ctx.lineTo(340, 500); ctx.lineTo(190, 520);
   ctx.fill();
-  // the lamp's warm cone
-  // the cone is soft at its edges: a radial falloff, clipped to a widening wedge, drawn twice
-  for (const [spread, alpha] of [[300, 0.12], [220, 0.16]]) {
-    ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(LAMP.x - 30, LAMP.y);
-    ctx.lineTo(LAMP.x + 30, LAMP.y);
-    ctx.lineTo(LAMP.x + spread, 440);
-    ctx.lineTo(LAMP.x - spread, 440);
-    ctx.clip();
-    const cone = ctx.createRadialGradient(LAMP.x, LAMP.y, 10, LAMP.x, LAMP.y, 330);
-    cone.addColorStop(0, `rgba(255,210,120,${alpha * 2 + bright * 0.08 + flicker})`);
-    cone.addColorStop(0.6, `rgba(255,180,80,${alpha})`);
-    cone.addColorStop(1, 'rgba(255,170,70,0)');
-    ctx.fillStyle = cone;
-    ctx.fillRect(0, 0, w, h);
-    ctx.restore();
-  }
-  const pool = ctx.createRadialGradient(LAMP.x, 420, 10, LAMP.x, 420, 230);
-  pool.addColorStop(0, `rgba(255,190,100,${0.22 + bright * 0.1})`);
-  pool.addColorStop(1, 'rgba(255,190,100,0)');
-  ctx.fillStyle = pool;
-  ctx.fillRect(LAMP.x - 240, 300, 480, 226);
+  // warm room light, so wood, iron and paper all read
+  const warm = ctx.createRadialGradient(LAMP.x + 120, 260, 30, LAMP.x + 120, 260, 520);
+  warm.addColorStop(0, `rgba(255,190,110,${0.16 + bright * 0.06 + flicker})`);
+  warm.addColorStop(1, 'rgba(255,170,80,0)');
+  ctx.fillStyle = warm;
+  ctx.fillRect(0, 0, w, h);
+  // the lamp's own cone: narrow and faint, over the type cases
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(LAMP.x - 30, LAMP.y);
+  ctx.lineTo(LAMP.x + 30, LAMP.y);
+  ctx.lineTo(LAMP.x + 150, 470);
+  ctx.lineTo(LAMP.x - 150, 470);
+  ctx.clip();
+  const cone = ctx.createRadialGradient(LAMP.x, LAMP.y, 8, LAMP.x, LAMP.y, 380);
+  cone.addColorStop(0, `rgba(255,215,130,${0.26 + bright * 0.08 + flicker})`);
+  cone.addColorStop(0.5, 'rgba(255,190,90,0.08)');
+  cone.addColorStop(1, 'rgba(255,170,70,0)');
+  ctx.fillStyle = cone;
+  ctx.fillRect(0, 0, w, h);
+  ctx.restore();
   // the small work light over the bench, so the tin and the knife can be found
   const work = ctx.createRadialGradient(830, 398, 6, 830, 398, 130);
-  work.addColorStop(0, 'rgba(255,190,110,0.28)');
+  work.addColorStop(0, 'rgba(255,190,110,0.30)');
   work.addColorStop(1, 'rgba(255,190,110,0)');
   ctx.fillStyle = work;
   ctx.fillRect(700, 270, 216, 256);
-  // dawn through the open door
-  if (state.anim.door > 0.05) {
-    const dawn = ctx.createLinearGradient(766, 372, 640, 526);
-    dawn.addColorStop(0, `rgba(170,200,240,${0.35 * state.anim.door})`);
-    dawn.addColorStop(1, 'rgba(170,200,240,0)');
-    ctx.fillStyle = dawn;
+  // dawn through the open door: gold and rose, poured across the floor
+  const d = state.anim.door;
+  if (d > 0.05) {
+    const glow = ctx.createRadialGradient(766, 300, 20, 766, 300, 420);
+    glow.addColorStop(0, `rgba(255,200,130,${0.45 * d})`);
+    glow.addColorStop(1, 'rgba(255,170,110,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(300, 0, 616, h);
+    const shaft = ctx.createLinearGradient(766, 372, 560, 526);
+    shaft.addColorStop(0, `rgba(255,214,150,${0.55 * d})`);
+    shaft.addColorStop(1, 'rgba(255,190,130,0)');
+    ctx.fillStyle = shaft;
     ctx.beginPath();
-    ctx.moveTo(722, 372); ctx.lineTo(810, 372); ctx.lineTo(880, 526); ctx.lineTo(560, 526);
+    ctx.moveTo(724, 372); ctx.lineTo(810, 372); ctx.lineTo(900, 526); ctx.lineTo(470, 526);
     ctx.fill();
   }
-  // dust motes turning in the cone
-  for (const d of dust) {
-    const t = state.stamp * d.speed;
-    const y = LAMP.y + 16 + ((d.y + t) % 1) * 280;
-    const spread = ((y - LAMP.y) / 300) * 240;
-    const x = LAMP.x + (d.x - 0.5) * 2 * spread + Math.sin(state.stamp * 0.5 + d.phase) * 6;
-    ctx.fillStyle = `rgba(255,230,170,${0.25 + 0.25 * Math.sin(d.phase + state.stamp)})`;
+  // dust motes turning in the lamp's light
+  for (const m of dust) {
+    const t = state.stamp * m.speed;
+    const y = LAMP.y + 16 + ((m.y + t) % 1) * 300;
+    const spread = ((y - LAMP.y) / 300) * 120;
+    const x = LAMP.x + (m.x - 0.5) * 2 * spread + Math.sin(state.stamp * 0.5 + m.phase) * 6;
+    ctx.fillStyle = `rgba(255,230,170,${0.2 + 0.2 * Math.sin(m.phase + state.stamp)})`;
     ctx.beginPath();
-    ctx.arc(x, y, d.r, 0, Math.PI * 2);
+    ctx.arc(x, y, m.r, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.restore();

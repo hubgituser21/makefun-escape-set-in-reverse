@@ -11,6 +11,7 @@ import { openOverlay } from './overlays.js';
 import { speak } from './foreman.js';
 import { sfx } from './audio.js';
 import { updateFx } from './feedback-fx.js';
+import { HOTSPOTS } from './hotspots.js';
 
 const params = new URLSearchParams(location.search);
 const shot = params.get('shot');
@@ -93,5 +94,6 @@ window.__game = {
     for (let i = 0; i < Math.round(seconds * 20); i++) update(0.05);
     drawFrame(ctx, state);
   },
+  hotspots: HOTSPOTS,
   ready: true,
 };

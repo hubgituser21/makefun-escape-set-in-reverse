@@ -4,7 +4,7 @@
 import { ROOM, SCREEN_W, SCREEN_H } from './layout.js';
 import { roundRect } from './text.js';
 import { staticRoom } from './room-render.js';
-import { drawStick, drawMirrorCallout, drawClock, drawPress, drawDrawerLock, drawSafe, drawDoor, drawBenchItems, drawApron } from './props.js';
+import { drawFloorThings, drawStick, drawHandMirror, drawClock, drawPress, drawDrawerLock, drawSafe, drawDoor, drawBenchItems, drawApron } from './props.js';
 import { drawLamp, drawLampCord, drawLighting } from './lighting.js';
 import { drawBanner, drawPanel, drawInventory, drawNextMoves, drawContentBar, drawHotspotPills, drawCaption } from './ui-panels.js';
 import { drawOverlay } from './overlays.js';
@@ -41,13 +41,14 @@ export function drawRoom(ctx, state) {
   drawStick(ctx, state);
   drawDrawerLock(ctx, state);
   drawPress(ctx, state);
+  drawFloorThings(ctx);
   drawSafe(ctx, state);
   drawDoor(ctx, state);
   drawApron(ctx, state);
   drawBenchItems(ctx, state);
   drawLamp(ctx, state);
   drawLighting(ctx, state, ROOM.w, ROOM.h);
-  drawMirrorCallout(ctx, state);
+  drawHandMirror(ctx, state);
   drawHoverGlow(ctx, state);
   if (!state.overlay) drawHotspotPills(ctx, state);
   drawCaption(ctx, state);

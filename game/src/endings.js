@@ -39,8 +39,8 @@ export function chooseEnding(state) {
 }
 
 /** The ending card sits to the left, so the open door and the dawn behind it stay in view. */
-const E = { x: 20, y: 14, w: 650, h: 498 };
-const AGAIN = { x: E.x + E.w - 250, y: E.y + E.h - 56, w: 226, h: 40 };
+const E = { x: 14, y: 12, w: 566, h: 502 };
+const AGAIN = { x: E.x + E.w - 200, y: E.y + E.h - 56, w: 176, h: 40 };
 
 export function wrongTries(state) {
   return Object.entries(state.tries).filter(([k]) => !k.startsWith('look')).reduce((a, [, v]) => a + v, 0);
@@ -68,9 +68,10 @@ function tile(ctx, x, y, w, value, label) {
 }
 
 export const endingView = {
+  card: E,
   draw(ctx, state) {
     const e = ENDINGS.find((x) => x.id === state.ended) ?? ENDINGS[2];
-    drawCard(ctx, 'YOU GOT OUT', `Ending ${ENDINGS.indexOf(e) + 1} of ${ENDINGS.length} · all ${PUZZLES.length} puzzles, all 3 locks · room ${state.seed}`, E, false);
+    drawCard(ctx, 'YOU GOT OUT', `Ending ${ENDINGS.indexOf(e) + 1} of ${ENDINGS.length} · all ${PUZZLES.length} puzzles · room ${state.seed}`, E, false);
     ctx.fillStyle = '#ffcf6a';
     fitText(ctx, e.title, E.x + 24, E.y + 112, E.w - 48, 50, 'bold', SERIF);
     ctx.fillStyle = '#efe2c4';
@@ -101,10 +102,10 @@ export const endingView = {
       ctx.fillText(ok ? '✓' : '✗', E.x + 34, y + 15);
       ctx.textAlign = 'left';
       ctx.fillStyle = ok ? '#efe2c4' : '#a89878';
-      fitText(ctx, label, E.x + 52, y + 15, 250, 15, 'bold', SANS);
+      fitText(ctx, label, E.x + 52, y + 15, 234, 15, 'bold', SANS);
     });
     // what the foreman remembers of your night, in the order you did it
-    const rx = E.x + 330;
+    const rx = E.x + 296;
     ctx.fillStyle = '#f1d38a';
     font(ctx, 14, 'bold', SANS);
     ctx.fillText('PAK DARMO REMEMBERS YOU…', rx, cy);
@@ -118,14 +119,14 @@ export const endingView = {
       if (i < deeds.length - 1) ctx.fillRect(rx + 5, y - 1, 2, 15);
       ctx.fillStyle = '#efe2c4';
       font(ctx, 14, 'italic', SERIF);
-      fitText(ctx, memoryWords(k), rx + 18, y, 280, 14, 'italic', SERIF);
+      fitText(ctx, memoryWords(k), rx + 18, y, 240, 14, 'italic', SERIF);
     });
     // the twist
     drawDarmoPortrait(ctx, E.x + 24, E.y + E.h - 80, 52, 62, false);
     ctx.fillStyle = '#9ab0c8';
     font(ctx, 13, 'normal', SERIF);
-    drawWrapped(ctx, 'Outside, a brass plate under the tube: SEALED 1959, IN MEMORY OF DARMO, FOREMAN. The tube has no other end.', E.x + 86, E.y + E.h - 62, 300, 16);
-    drawButton(ctx, 'NEW NIGHT  (R)', AGAIN.x, AGAIN.y, AGAIN.w, AGAIN.h, { size: 17, fill: '#5a2c1a' });
+    drawWrapped(ctx, 'Outside, a brass plate under the tube: SEALED 1959, IN MEMORY OF DARMO, FOREMAN. The tube has no other end.', E.x + 86, E.y + E.h - 62, 270, 16);
+    drawButton(ctx, 'NEW NIGHT (R)', AGAIN.x, AGAIN.y, AGAIN.w, AGAIN.h, { size: 17, fill: '#5a2c1a' });
   },
   click(state, x, y) {
     if (hit(AGAIN, x, y)) state.wantsRestart = true;
